@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit Tracker</title>
+<meta name="claude:search" content="A daily habit tracker with tick boxes. Tick off habits for today, edit the last seven days in a grid, and see a line graph of daily completion with green and red dots for improvements and drops. Includes streaks, week-over-week change and example data. Similar to the checklist habit apps seen on social media.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout idea: summary tiles on top, today's checklist left, graph right, 7-day grid underneath. */
+  :root {
+    --bg: #eef1f6;
+    --surface: #ffffff;
+    --ink: #14202e;
+    --muted: #5d6b7c;
+    --line: #d9dfe8;
+    --accent: #2f5bea;
+    --good: #14875a;
+    --bad: #cf3f37;
+    --font-display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+    --font-body: "DM Sans", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e141d; --surface: #172130; --ink: #e8edf4; --muted: #93a1b4;
+      --line: #2a384b; --accent: #7b9bff; --good: #3fcf94; --bad: #ff7a70;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e141d; --surface: #172130; --ink: #e8edf4; --muted: #93a1b4;
+    --line: #2a384b; --accent: #7b9bff; --good: #3fcf94; --bad: #ff7a70;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.45; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+
+  header { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: var(--font-display); font-weight: 800; font-size: 2rem; margin: 0; letter-spacing: -0.02em; }
+  .date { color: var(--muted); font-size: 0.95rem; }
+  h2 { font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 12px; font-weight: 600; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .tile .label { color: var(--muted); font-size: 0.82rem; }
+  .tile .value { font-family: var(--font-display); font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .tile .sub { font-size: 0.85rem; color: var(--muted); }
+  .up { color: var(--good); } .down { color: var(--bad); }
+
+  .main { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Big tick boxes for today */
+  .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .todo label { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line);
+    border-radius: 10px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .todo label:hover { border-color: var(--accent); }
+  .todo input { position: absolute; opacity: 0; }
+  .box { width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--muted); flex: none; display: grid; place-items: center; transition: all .15s; }
+  .box svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .2s; }
+  .todo input:checked + .box { background: var(--good); border-color: var(--good); }
+  .todo input:checked + .box svg { stroke-dashoffset: 0; }
+  .todo input:checked ~ .name { text-decoration: line-through; color: var(--muted); }
+  .todo input:focus-visible + .box { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .name { flex: 1; overflow-wrap: anywhere; }
+  .streak { font-size: 0.8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .add { display: flex; gap: 8px; margin-top: 14px; }
+  .add input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 14px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  button:focus-visible, .add input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .toggle button { border: 0; border-radius: 0; padding: 6px 12px; background: transparent; color: var(--muted); }
+  .toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chart-head h2 { margin: 0; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  svg.chart text { fill: var(--muted); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .insight { margin: 10px 0 0; font-size: 0.95rem; }
+
+  /* 7-day grid */
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; }
+  th, td { padding: 8px 6px; text-align: center; font-size: 0.85rem; }
+  th { color: var(--muted); font-weight: 500; }
+  th.today { color: var(--accent); font-weight: 700; }
+  td.rowname { text-align: left; font-size: 0.95rem; }
+  tr + tr td { border-top: 1px solid var(--line); }
+  .cell { width: 30px; height: 30px; border-radius: 8px; border: 2px solid var(--line); background: transparent; padding: 0; }
+  .cell[aria-pressed="true"] { background: var(--good); border-color: var(--good); }
+  .cell:disabled { opacity: .35; cursor: default; }
+  td.rowend { text-align: right; }
+  .del { border: 0; background: transparent; color: var(--muted); padding: 4px 8px; }
+  .del:hover { color: var(--bad); }
+  .note { font-size: 0.82rem; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .empty { color: var(--muted); padding: 8px 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Habit Tracker</h1>
+      <div class="date" id="today-label"></div>
+    </div>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="main">
+    <div class="card">
+      <h2>Today</h2>
+      <ul class="todo" id="todo"></ul>
+      <form class="add" id="add-form">
+        <input id="new-habit" type="text" maxlength="40" placeholder="Add a habit, e.g. Stretch 10 min" aria-label="New habit name">
+        <button class="primary" type="submit">Add</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="chart-head">
+        <h2>Daily completion</h2>
+        <div class="toggle" role="group" aria-label="Time range">
+          <button type="button" data-range="7" aria-pressed="false">7 days</button>
+          <button type="button" data-range="14" aria-pressed="true">14 days</button>
+          <button type="button" data-range="30" aria-pressed="false">30 days</button>
+        </div>
+      </div>
+      <div id="chart"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--good)"></span>Better than the day before</span>
+        <span><span class="dot" style="background:var(--bad)"></span>Worse than the day before</span>
+        <span><span class="dot" style="background:var(--muted)"></span>Same / first day</span>
+        <span><span class="dot" style="background:var(--accent)"></span>Today (still in progress)</span>
+      </div>
+      <p class="insight" id="insight"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Last 7 days</h2>
+    <div class="scroll"><table id="grid"></table></div>
+    <div class="note" style="margin-top:12px">
+      <span id="data-note"></span>
+      <button type="button" id="reset-btn">Clear example data and start fresh</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- Data helpers ----------
+   habits: [{id, name}]   log: { "YYYY-MM-DD": [habitId, ...] }  (ids ticked that day) */
+const KEY = "habit-tracker-v1";
+const DAY = 86400000;
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); return new Date(d.getTime() - n * DAY); };
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let state = load();
+let range = 14;
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.habits) return s; } catch (e) {}
+  return seed();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* Example data: 28 past days that trend upward with a bad patch, so the graph has something to show. */
+function seed() {
+  const habits = ["Study 1 hour", "Sport practice", "Read 20 minutes", "Phone off after 9 pm", "Instrument practice"]
+    .map((name, i) => ({ id: "h" + i, name }));
+  const log = {};
+  for (let back = 28; back >= 1; back--) {
+    const progress = (28 - back) / 28;                        // 0 -> 1 over time
+    let chance = 0.4 + 0.45 * progress;                       // improving trend
+    if (back >= 13 && back <= 16) chance -= 0.3;              // a rough week
+    log[keyOf(daysAgo(back))] = habits.filter((h, i) => {
+      const r = Math.abs(Math.sin((back + 1) * 12.9898 + i * 78.233) * 43758.5453) % 1; // repeatable "random"
+      return r < chance;
+    }).map(h => h.id);
+  }
+  return { habits, log, example: true };
+}
+
+const doneOn = (dateKey) => state.log[dateKey] || [];
+const pctOn = (d) => state.habits.length
+  ? Math.round(100 * doneOn(keyOf(d)).filter(id => state.habits.some(h => h.id === id)).length / state.habits.length) : 0;
+const isDone = (id, d) => doneOn(keyOf(d)).includes(id);
+
+function toggle(id, d) {
+  const k = keyOf(d);
+  const set = new Set(doneOn(k));
+  set.has(id) ? set.delete(id) : set.add(id);
+  state.log[k] = [...set];
+  save(); render();
+}
+
+function streak(id) {
+  let n = 0, back = isDone(id, daysAgo(0)) ? 0 : 1;           // today not ticked yet? start from yesterday
+  while (back < 400 && isDone(id, daysAgo(back))) { n++; back++; }
+  return n;
+}
+const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+const series = (n) => Array.from({ length: n }, (_, i) => daysAgo(n - 1 - i));
+
+/* ---------- Rendering ---------- */
+function render() {
+  document.getElementById("today-label").textContent =
+    new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  renderTiles(); renderToday(); renderChart(); renderGrid();
+  document.getElementById("data-note").textContent = state.example
+    ? "The last 28 days are example data. Tick today and edit any day below; clear it when you are ready."
+    : "Saved in this browser only. It will not appear on other devices.";
+  document.getElementById("reset-btn").textContent = state.example ? "Clear example data and start fresh" : "Reset everything";
+}
+
+function renderTiles() {
+  const thisWeek = avg(series(7).map(pctOn));
+  const lastWeek = avg(Array.from({ length: 7 }, (_, i) => pctOn(daysAgo(13 - i))));
+  const delta = Math.round(thisWeek - lastWeek);
+  const best = state.habits.map(h => ({ h, s: streak(h.id) })).sort((a, b) => b.s - a.s)[0];
+  document.getElementById("tiles").innerHTML = `
+    <div class="card tile"><div class="label">Today</div>
+      <div class="value">${pctOn(daysAgo(0))}%</div>
+      <div class="sub">${doneOn(keyOf(daysAgo(0))).filter(id => state.habits.some(h => h.id === id)).length} of ${state.habits.length} habits done</div></div>
+    <div class="card tile"><div class="label">This week vs last week</div>
+      <div class="value ${delta > 0 ? "up" : delta < 0 ? "down" : ""}">${delta > 0 ? "+" : ""}${delta} pts</div>
+      <div class="sub">${Math.round(thisWeek)}% average now, ${Math.round(lastWeek)}% before</div></div>
+    <div class="card tile"><div class="label">Longest current streak</div>
+      <div class="value">${best ? best.s : 0} days</div>
+      <div class="sub">${best && best.s ? esc(best.h.name) : "Tick a habit to start one"}</div></div>`;
+}
+
+function renderToday() {
+  const t = daysAgo(0);
+  const ul = document.getElementById("todo");
+  if (!state.habits.length) { ul.innerHTML = '<li class="empty">No habits yet. Add your first one below.</li>'; return; }
+  ul.innerHTML = state.habits.map(h => `
+    <li><label>
+      <input type="checkbox" data-id="${h.id}" ${isDone(h.id, t) ? "checked" : ""}>
+      <span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="name">${esc(h.name)}</span>
+      <span class="streak">${streak(h.id)}-day streak</span>
+    </label></li>`).join("");
+}
+
+function renderChart() {
+  const days = series(range), pts = days.map(pctOn);
+  const W = 640, H = 270, L = 38, R = 18, T = 20, B = 34;
+  const x = i => L + (days.length === 1 ? 0 : i * (W - L - R) / (days.length - 1));
+  const y = v => T + (100 - v) * (H - T - B) / 100;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of daily habit completion percentage">`;
+  // grid + y labels
+  [0, 25, 50, 75, 100].forEach(v => {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`;
+    s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  });
+  // area + line
+  const line = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  s += `<path d="${line} L${x(pts.length - 1)},${y(0)} L${x(0)},${y(0)} Z" fill="var(--accent)" opacity="0.12"/>`;
+  s += `<path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // dots coloured by change vs previous day, x labels
+  const every = Math.ceil(days.length / 7);
+  pts.forEach((v, i) => {
+    const diff = i ? v - pts[i - 1] : 0;
+    const inProgress = i === days.length - 1;               // today is not finished, so do not call it a drop
+    const c = inProgress ? "var(--accent)" : diff > 0 ? "var(--good)" : diff < 0 ? "var(--bad)" : "var(--muted)";
+    const lab = days[i].toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    s += `<circle cx="${x(i)}" cy="${y(v)}" r="${days.length > 20 ? 4 : 5}" fill="${c}" stroke="var(--surface)" stroke-width="2"><title>${lab}: ${v}%${i ? " (" + (diff > 0 ? "+" : "") + diff + " vs previous day)" : ""}</title></circle>`;
+    if ((days.length - 1 - i) % every === 0)
+      s += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${days[i].getDate()}/${days[i].getMonth() + 1}</text>`;
+  });
+  // endpoint label
+  const last = pts.length - 1;
+  s += `<text x="${x(last) - 12}" y="${y(pts[last]) + 4}" text-anchor="end" style="fill:var(--ink);font-weight:700;font-size:12px">${pts[last]}%</text>`;
+  s += "</svg>";
+  document.getElementById("chart").innerHTML = s;
+  document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.range === range)));
+
+  // Plain-language insight: compare first half vs second half of the range, and find the weakest habit.
+  const half = Math.floor(pts.length / 2);
+  const a = avg(pts.slice(0, half)), b = avg(pts.slice(half));
+  const trend = Math.round(b - a);
+  const weakest = state.habits.map(h => ({ h, r: avg(days.map(d => isDone(h.id, d) ? 100 : 0)) })).sort((p, q) => p.r - q.r)[0];
+  document.getElementById("insight").innerHTML = state.habits.length
+    ? `Over the last ${range} days your completion went <strong class="${trend >= 0 ? "up" : "down"}">${trend >= 0 ? "up" : "down"} ${Math.abs(trend)} points</strong> from the first half to the second.` +
+      (weakest ? ` Weakest habit: <strong>${esc(weakest.h.name)}</strong> (${Math.round(weakest.r)}%).` : "")
+    : "Add a habit to see your graph.";
+}
+
+function renderGrid() {
+  const days = series(7);
+  let h = "<thead><tr><th></th>" + days.map((d, i) =>
+    `<th class="${i === 6 ? "today" : ""}">${d.toLocaleDateString("en-GB", { weekday: "short" })}<br>${d.getDate()}</th>`).join("") + "<th></th></tr></thead><tbody>";
+  h += state.habits.map(hb => `<tr><td class="rowname">${esc(hb.name)}</td>` + days.map((d, i) =>
+    `<td><button type="button" class="cell" data-id="${hb.id}" data-back="${6 - i}" aria-pressed="${isDone(hb.id, d)}" aria-label="${esc(hb.name)}, ${d.toDateString()}"></button></td>`).join("") +
+    `<td class="rowend"><button type="button" class="del" data-del="${hb.id}" aria-label="Delete ${esc(hb.name)}">Delete</button></td></tr>`).join("");
+  document.getElementById("grid").innerHTML = h + "</tbody>";
+}
+
+/* ---------- Events ---------- */
+document.getElementById("todo").addEventListener("change", e => {
+  if (e.target.dataset.id) toggle(e.target.dataset.id, daysAgo(0));
+});
+document.getElementById("grid").addEventListener("click", e => {
+  const c = e.target.closest(".cell"), d = e.target.closest("[data-del]");
+  if (c) toggle(c.dataset.id, daysAgo(+c.dataset.back));
+  if (d) { state.habits = state.habits.filter(x => x.id !== d.dataset.del); save(); render(); }
+});
+document.getElementById("add-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const inp = document.getElementById("new-habit"), name = inp.value.trim();
+  if (!name) return;
+  state.habits.push({ id: "h" + Date.now(), name });
+  inp.value = ""; save(); render();
+});
+document.querySelector(".toggle").addEventListener("click", e => {
+  if (e.target.dataset.range) { range = +e.target.dataset.range; renderChart(); }
+});
+document.getElementById("reset-btn").addEventListener("click", () => {
+  // Keep the habit names, wipe all ticks, so you start with a clean graph.
+  state = { habits: state.habits, log: {}, example: false };
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
