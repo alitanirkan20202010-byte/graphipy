@@ -61,7 +61,7 @@
   button.dark { background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 700; }
   button.danger { color: var(--bad); }
   button.small { padding: 4px 10px; font-size: 0.85rem; }
-  button.ghost { border: 0; background: transparent; color: var(--muted); padding: 4px 8px; }
+  button.ghost { border: 0; background: transparent; color: var(--muted); padding: 4px 10px; min-width: 40px; min-height: 40px; font-size: 1.1rem; }
   button.ghost:hover { color: var(--bad); }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [contenteditable]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
@@ -526,7 +526,7 @@ function pgToday() {
   const coming = `<div class="card"><h2>Coming up</h2>${up.length ? `<ul class="todo">${up.slice(0, 7).join("")}</ul>` : '<p class="empty">Nothing in the next 7 days.</p>'}</div>`;
   const reminders = `<div class="card"><h2>Reminders</h2><ul class="todo">${S.reminders.map(r => `<li class="li"><label style="flex:1;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer"><input type="checkbox" data-change="tickRem" data-id="${r.id}"${r.done ? " checked" : ""} style="position:absolute;opacity:0">${CHK}<span class="name">${esc(r.text)}</span></label><button type="button" class="ghost" data-act="delRem" data-id="${r.id}" aria-label="Delete reminder">×</button></li>`).join("") || '<li class="empty">Nothing to remember.</li>'}</ul>
     <form class="row" data-form="addRem"><div class="grow"><label class="f" for="rq">New reminder</label><input id="rq" type="text" name="text" maxlength="80" required></div><button class="primary" type="submit">Add</button></form></div>`;
-  return hero + stripCard + frog + `<section class="tiles">${catCards}</section><section class="cols">${schedule}${habits}${trackers}</section><section class="cols">${tasks}${coming}${reminders}</section>`;
+  return hero + stripCard + frog + `<section class="cols">${schedule}${habits}${trackers}</section><section class="cols">${tasks}${coming}${reminders}</section>`;
 }
 
 /* ================= Page: Habits ================= */
@@ -554,7 +554,7 @@ function pgHabits() {
     <div class="card tile"><div class="label">This week</div><div class="value" style="color:${lw.color}">${lw.name}</div></div>
     <div class="card tile"><div class="label">Best streak</div><div class="value">${best} ${best === 1 ? "day" : "days"}</div></div></section>`;
   const hs = S.habits.filter(h => scheduled(h, t));
-  const main = `<section class="main"><div class="card"><h2>Today</h2><ul class="todo">${hs.map(h => row("tickHabit", h.id, isDone(h.id, t), esc(h.name), `<span class="meta">${streak(h)}</span>`)).join("") || '<li class="empty">No habits today.</li>'}</ul>
+  const main = `<section class="main"><div class="card"><h2>Today</h2><ul class="todo">${hs.map(h => row("tickHabit", h.id, isDone(h.id, t), esc(h.name), `<span class="meta">${streak(h)} day${streak(h) === 1 ? "" : "s"} streak</span>`)).join("") || '<li class="empty">No habits today.</li>'}</ul>
     <form class="row" data-form="addHabit"><div class="grow"><label class="f" for="nh">New habit</label><input id="nh" type="text" name="name" maxlength="40" required></div><button class="primary" type="submit">Add</button></form></div>
     <div class="card"><div class="head"><h2>Progress</h2><div class="toggle" role="group" aria-label="Time range">${[7, 14, 30].map(n => `<button type="button" data-act="range" data-n="${n}" aria-pressed="${range === n}">${n} days</button>`).join("")}</div></div>${chartSvg()}</div></section>`;
   // month calendar, coloured by level
@@ -794,10 +794,14 @@ function pgStyle() {
 const PAGES = [["today", "Today", pgToday], ["habits", "Habits", pgHabits], ["planner", "Calendar", pgPlanner], ["tasks", "Tasks", pgTasks], ["goals", "Goals", pgGoals],
   ["fitness", "Fitness", pgFitness], ["wellbeing", "Wellbeing", pgWellbeing], ["notebook", "Notebook", pgNotebook], ["money", "Money", pgMoney], ["lists", "Lists", pgLists], ["rules", "Rules", pgRules], ["style", "Style", pgStyle]];
 const curPage = () => (PAGES.find(p => p[0] === location.hash.slice(1)) || PAGES[0]);
+let MORE_OPEN = false;
 function render() {
   applyTheme();
   const cur = curPage();
-  $("nav").innerHTML = PAGES.map(p => `<a href="#${p[0]}"${p === cur ? ' aria-current="page"' : ""}>${p[1]}</a>`).join("");
+  const MAIN = ["today", "habits", "planner", "tasks", "goals", "fitness"];
+  const items = (MORE_OPEN || !MAIN.includes(cur[0])) ? PAGES : PAGES.filter(p => MAIN.includes(p[0]));
+  $("nav").innerHTML = items.map(p => `<a href="#${p[0]}"${p === cur ? ' aria-current="page"' : ""}>${p[1]}</a>`).join("")
+    + (items.length < PAGES.length ? '<button type="button" class="chipb" data-act="more">More ›</button>' : "");
   $("view").innerHTML = cur[2]();
   if (cur[0] === "notebook") $("nb-body").innerHTML = clean(nbPage().html);
   const a = document.querySelector('.pills a[aria-current="page"]'); if (a) a.scrollIntoView({ inline: "center", block: "nearest" });
@@ -809,6 +813,7 @@ window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(); }
 const taskById = id => S.tasks.find(t => t.id === id);
 const questOf = id => S.quests.find(q => q.id === id);
 const ACT = {
+  more: () => { MORE_OPEN = true; render(); },
   mode: () => { S.mode = { auto: "light", light: "dark", dark: "auto" }[S.mode]; save(); render(); },
   setMode: el => { S.mode = el.dataset.v; save(); render(); },
   palette: el => { S.palette = el.dataset.n; save(); render(); },
