@@ -287,6 +287,31 @@
     .strip .week7 { order: -1; flex: 1 1 100%; gap: 3px; }
     .wk { padding: 6px 0; } .wk .ring { width: 30px; height: 30px; } .wk .ring span { width: 23px; height: 23px; font-size: 0.7rem; }
   }
+
+  /* Motion, Duolingo style: springy overshoot easing, pages slide in sideways, cards pop up one by one */
+  :root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+  @keyframes slideR { from { opacity: 0; transform: translateX(48px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes slideL { from { opacity: 0; transform: translateX(-48px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  #view.in-r > *, #view.in-l > * { animation: slideR .55s var(--spring) both; }
+  #view.in-l > * { animation-name: slideL; }
+  #view.in-r > *:nth-child(2), #view.in-l > *:nth-child(2) { animation-delay: .05s; }
+  #view.in-r > *:nth-child(3), #view.in-l > *:nth-child(3) { animation-delay: .1s; }
+  #view.in-r > *:nth-child(4), #view.in-l > *:nth-child(4) { animation-delay: .15s; }
+  #view.in-r > *:nth-child(n+5), #view.in-l > *:nth-child(n+5) { animation-delay: .2s; }
+  button { transition: transform .18s var(--spring), background-color .2s, border-color .2s, box-shadow .2s; }
+  button:not(:disabled):hover { transform: translateY(-2px); }
+  button:not(:disabled):active { transform: translateY(1px) scale(.96); transition-duration: .06s; }
+  .pills a { transition: background-color .25s, color .25s, transform .18s var(--spring); }
+  .pills a:hover { transform: translateX(4px); }
+  .todo label, .chip, .mcell, .wday { transition: transform .2s var(--spring), border-color .15s, background-color .2s; }
+  .todo label:active { transform: scale(.98); }
+  .todo input:checked + .box { animation: pop .38s var(--spring); }
+  .bar i, .seg i { transition: width .7s var(--spring); }
+  .drop.on svg, .dc.done { animation: pop .35s var(--spring); }
+  .ring { transition: background .5s; }
+  .overlay:not([hidden]) .dialog { animation: slideR .45s var(--spring); }
+  @media (prefers-reduced-motion: reduce) { #view > *, .dialog, .box, .drop svg, .dc { animation: none !important; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -329,7 +354,7 @@
         <option value="weekly">Every week</option>
       </select>
     </div>
-    <p class="hint" id="rep-hint" hidden>Changes apply to every repeat.</p>
+    
     <div class="actions">
       <button type="button" class="danger" id="ev-del" hidden>Delete</button>
       <span class="sp"></span>
@@ -540,7 +565,7 @@ function pgToday() {
     const p = c.total ? Math.round(100 * c.done / c.total) : 0;
     return `<div class="card catcard" style="--c:${c.color}"><span class="pc">${p}%</span><h2>${c.name}</h2><div class="bar"><i style="width:${p}%"></i></div><div class="sub">${c.done} of ${c.total} done</div>${c.open.length ? `<ul class="open">${c.open.slice(0, 3).map(o => `<li>${esc(o)}</li>`).join("")}</ul>` : ""}</div>`;
   }).join("");
-  const frog = open[0] ? `<section class="card frog"><h2>Eat the frog first</h2><ul class="todo">${row("tickTask", open[0].id, false, esc(open[0].title), open[0].time ? `<span class="meta">${open[0].time}</span>` : "")}</ul><p class="hint sub" style="margin:8px 0 0">The task you would rather avoid. Do it before anything else.</p></section>` : "";
+  const frog = open[0] ? `<section class="card frog"><h2>Eat the frog first</h2><ul class="todo">${row("tickTask", open[0].id, false, esc(open[0].title), open[0].time ? `<span class="meta">${open[0].time}</span>` : "")}</ul></section>` : "";
   const evs = eventsOn(d);
   const schedule = `<div class="card"><div class="head"><h2>Schedule</h2><button type="button" class="small" data-act="addEvDay" data-k="${k}">+ Event</button></div>${evs.length ? `<div class="evs">${evs.map(chipHtml).join("")}</div>` : '<p class="empty">No events.</p>'}</div>`;
   const hs = S.habits.filter(h => scheduled(h, d));
@@ -636,7 +661,7 @@ function openForm(ev, dateKey) {
   $("ev-title").value = ev ? ev.title : ""; $("ev-date").value = ev ? ev.date : dateKey;
   $("ev-start").value = ev ? ev.start : "16:00"; $("ev-end").value = ev ? ev.end : "17:00"; $("ev-repeat").value = ev ? ev.repeat : "none";
   document.querySelector(`input[name="ev-cat"][value="${ev ? ev.cat : "school"}"]`).checked = true;
-  $("ev-del").hidden = !ev; $("ev-del").textContent = "Delete"; $("rep-hint").hidden = !(ev && ev.repeat !== "none");
+  $("ev-del").hidden = !ev; $("ev-del").textContent = "Delete"; 
   $("ev-end").setCustomValidity(""); $("overlay").hidden = false; $("ev-title").focus();
 }
 const closeForm = () => { $("overlay").hidden = true; };
@@ -673,7 +698,7 @@ function pgGoals() {
   const tags = [["school", "School"], ["sport", "Sport"], ["study", "Study"], ["hobby", "Hobby"], ["other", "Other"]];
   const top = `<div class="cols"><div class="card"><h2>Future you</h2><div class="future">${esc(f.words) || "Who are you becoming?"}</div>${left != null ? `<p class="sub" style="margin:6px 0 0">${left >= 0 ? left + " days to meet future you" : "Date passed " + -left + " days ago"}</p>` : ""}
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><div style="flex:3 1 160px"><label class="f" for="fw">Three words</label><input id="fw" type="text" maxlength="50" value="${esc(f.words)}" data-input="futureWords" placeholder="calm, focused, strong"></div><div style="flex:1 1 130px"><label class="f" for="fd">By</label><input id="fd" type="date" value="${esc(f.date)}" data-change="futureDate"></div></div></div>
-    <div class="card"><h2>First move</h2>${first ? `<ul class="todo">${row("tickStep", first.s.id, false, esc(first.s.text), "", first.q.id)}</ul><p class="sub" style="margin:8px 0 0">From: ${esc(first.q.title)}</p>` : '<p class="empty">Add a goal and a first step.</p>'}</div></div>`;
+    <div class="card"><h2>First move</h2>${first ? `<ul class="todo">${row("tickStep", first.s.id, false, esc(first.s.text), "", first.q.id)}</ul>` : '<p class="empty">Add a goal and a first step.</p>'}</div></div>`;
   const cards = q.map(x => { const done = x.steps.filter(s => s.done).length, p = x.steps.length ? Math.round(100 * done / x.steps.length) : 0;
     return `<section class="card quest" data-cat="${x.tag}"><h2><span>${esc(x.title)}</span><span><span class="tag">${tags.find(t => t[0] === x.tag)[1]}</span> <button type="button" class="ghost" data-act="delQuest" data-id="${x.id}" aria-label="Delete goal">×</button></span></h2>
       <div class="bar" style="--c:var(--cat)"><i style="width:${p}%"></i></div><div class="sub">${done} of ${x.steps.length} steps, ${p}%</div>
@@ -733,15 +758,14 @@ function pgWellbeing() {
   svg += "</svg>";
   const rec = S.sleep[wbSel] || {}, mo = S.mood[wbSel] || 0, en = S.energy[wbSel] || 0, sd = fromKey(wbSel);
   const sleep = `<section class="card"><div class="head"><h2>Sleep, hours a night</h2><div class="nav"><button type="button" data-act="wbPrev" aria-label="Previous month">‹</button><span class="title" style="font-size:1rem">${fmtDate(wbMonth, { month: "long", year: "numeric" })}</span><button type="button" data-act="wbNext" aria-label="Next month">›</button></div></div>${svg}
-    <form class="row" data-form="logSleep"><div><label class="f" for="sd">Night of</label><input id="sd" type="date" name="date" value="${wbSel}" required></div><div><label class="f" for="sb">Bed</label><input id="sb" type="time" name="bed" value="${rec.bed || ""}"></div><div><label class="f" for="su">Up</label><input id="su" type="time" name="up" value="${rec.up || ""}"></div><div><label class="f" for="sh">Or hours</label><input id="sh" type="number" min="0" max="16" step="0.5" name="hours" value="${rec.hours || ""}"></div><button class="dark" type="submit">Save</button></form>
-    <p class="hint sub" style="margin:8px 0 0">Tap a bar to pick a night. Green bars are 8 hours or more.</p></section>`;
+    <form class="row" data-form="logSleep"><div><label class="f" for="sd">Night of</label><input id="sd" type="date" name="date" value="${wbSel}" required></div><div><label class="f" for="sb">Bed</label><input id="sb" type="time" name="bed" value="${rec.bed || ""}"></div><div><label class="f" for="su">Up</label><input id="su" type="time" name="up" value="${rec.up || ""}"></div><div><label class="f" for="sh">Or hours</label><input id="sh" type="number" min="0" max="16" step="0.5" name="hours" value="${rec.hours || ""}"></div><button class="dark" type="submit">Save</button></form></section>`;
   let g = ["M", "T", "W", "T", "F", "S", "S"].map(x => `<div class="dow">${x}</div>`).join("") + "<div></div>".repeat((new Date(y, m, 1).getDay() + 6) % 7);
   keys.forEach((k, i) => { const v = S.mood[k] || 0, fut = k > tk;
     g += `<button type="button" class="day${fut ? " future" : ""}${k === tk ? " today" : ""}${k === wbSel ? " sel" : ""}" data-act="wbPick" data-k="${k}" style="${v ? `background:color-mix(in srgb, var(--accent) ${10 + v * 18}%, var(--surface));color:${v >= 4 ? "var(--on-color)" : "var(--ink)"}` : ""}" aria-pressed="${k === wbSel}" aria-label="${k}${v ? ", mood " + MOODS[v - 1] : ""}">${i + 1}</button>`; });
   const mood = `<section class="card"><h2>Mood and energy, ${fmtDate(sd, { day: "numeric", month: "long" })}</h2>
-    <div class="sec" style="margin-top:0"><h3>How was the day?</h3><div class="chiprow">${MOODS.map((x, i) => `<button type="button" class="chipb${mo === i + 1 ? " on" : ""}" data-act="mood" data-k="${wbSel}" data-n="${i + 1}" aria-pressed="${mo === i + 1}">${x}</button>`).join("")}</div></div>
-    <div class="sec"><h3>Energy, 1 to 5</h3><div class="chiprow">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="chipb${en === i ? " on" : ""}" data-act="energy" data-k="${wbSel}" data-n="${i}" aria-pressed="${en === i}">${i}</button>`).join("")}</div></div>
-    <div class="sec"><h3>Month at a glance, darker means a better mood</h3><div class="cal" style="max-width:420px">${g}</div></div></section>`;
+    <div class="sec" style="margin-top:0"><div class="chiprow">${MOODS.map((x, i) => `<button type="button" class="chipb${mo === i + 1 ? " on" : ""}" data-act="mood" data-k="${wbSel}" data-n="${i + 1}" aria-pressed="${mo === i + 1}">${x}</button>`).join("")}</div></div>
+    <div class="sec"><h3>Energy</h3><div class="chiprow">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="chipb${en === i ? " on" : ""}" data-act="energy" data-k="${wbSel}" data-n="${i}" aria-pressed="${en === i}">${i}</button>`).join("")}</div></div>
+    <div class="sec"><div class="cal" style="max-width:420px">${g}</div></div></section>`;
   return head("Habits &amp;", "wellbeing") + tiles + `<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">${sleep}${mood}</div>`;
 }
 
@@ -804,7 +828,7 @@ function pgLists() {
 
 /* ================= Page: Rules ================= */
 function pgRules() {
-  return head("Your", "rules") + `<section class="card"><p class="sub" style="margin:0 0 12px">Short rules you decided on when you were calm. Read them on a bad day.</p>
+  return head("Your", "rules") + `<section class="card">
     <ol class="rules">${S.rules.map((r, i) => `<li><span class="name">${esc(r)}</span><button type="button" class="ghost" data-act="delRule" data-i="${i}" aria-label="Delete rule">×</button></li>`).join("") || '<li style="display:block;border:0" class="empty">No rules yet.</li>'}</ol>
     <form class="row" data-form="addRule"><div class="grow"><label class="f" for="rl">New rule</label><input id="rl" type="text" name="text" maxlength="90" required placeholder="e.g. Never miss twice in a row"></div><button class="dark" type="submit">Add rule</button></form></section>`;
 }
@@ -819,7 +843,7 @@ function pgStyle() {
     <div><label class="f" for="cu">Currency symbol</label><input id="cu" type="text" maxlength="3" value="${esc(S.cur)}" data-input="cur" style="max-width:100px"></div>
     <div><div class="f label">Mode</div><div class="toggle" role="group" aria-label="Mode">${["auto", "light", "dark"].map(m => `<button type="button" data-act="setMode" data-v="${m}" aria-pressed="${S.mode === m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join("")}</div></div></div></section>
     <section class="card"><h2>Palette, ${PALETTES.length} to choose from</h2><div class="pal">${pal}</div></section>
-    <section class="card"><h2>Your data</h2><p class="sub" style="margin:0 0 10px">Everything is saved in this browser only. Copy a backup now and then.</p>
+    <section class="card"><h2>Your data</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-act="backup">Copy backup</button><button type="button" class="${resetArm ? "danger" : ""}" data-act="reset">${resetArm ? "Tap again to erase everything" : "Reset everything"}</button></div>
       <form class="row" data-form="restore"><div class="grow"><label class="f" for="rs">Restore from a backup</label><textarea id="rs" name="json" rows="2" placeholder="Paste a backup here"></textarea></div><button type="submit">Restore</button></form><p class="hint sub" style="margin:8px 0 0">${esc(backupMsg)}</p></section>`;
 }
@@ -837,7 +861,14 @@ function render() {
   if (cur[0] === "notebook") $("nb-body").innerHTML = clean(nbPage().html);
   const a = document.querySelector('.pills a[aria-current="page"]'); if (a) a.scrollIntoView({ inline: "center", block: "nearest" });
 }
-window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(); });
+let lastIdx = PAGES.indexOf(curPage());
+window.addEventListener("hashchange", () => {                       // slide in from the right when going down the menu, from the left when going up
+  const idx = PAGES.indexOf(curPage()), v = $("view");
+  window.scrollTo(0, 0); render();
+  v.classList.remove("in-r", "in-l"); void v.offsetWidth;            // restart the animation
+  v.classList.add(idx >= lastIdx ? "in-r" : "in-l"); lastIdx = idx;
+  clearTimeout(v._t); v._t = setTimeout(() => v.classList.remove("in-r", "in-l"), 900);
+});
 
 /* ================= Events =================
    Buttons use data-act, checkboxes and fields use data-change / data-input, forms use data-form. */
@@ -987,6 +1018,7 @@ $("ev-del").addEventListener("click", () => {                      // two taps, 
 });
 
 render();
+$("view").classList.add("in-r"); setTimeout(() => $("view").classList.remove("in-r"), 900);   // first load
 </script>
 </body>
 </html>
