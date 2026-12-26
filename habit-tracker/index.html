@@ -36,7 +36,7 @@
   :root { --glass: color-mix(in srgb, var(--surface) 42%, transparent); --glass-edge: color-mix(in srgb, #ffffff 45%, transparent); --glass-in: color-mix(in srgb, var(--surface) 40%, transparent); --ctl-edge: color-mix(in srgb, var(--ink) 22%, transparent); --blob1: #8fb5ff; --blob2: #ffb0e0; --blob3: #8ff0d8; }
   .card, .pills, .brand, .wday, .mcell, .wk, .todo label, .chip, .pal button, .rules li, .meals .card {
     -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
-  body .card, body .wday, body .mcell, body .rules li { background: var(--glass); border-color: var(--glass-edge); box-shadow: 0 8px 32px -14px color-mix(in srgb, var(--ink) 30%, transparent), inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent); }
+  body .card, body .wday, body .mcell, body .rules li { background: var(--glass); border-color: var(--glass-edge); box-shadow: 0 8px 32px -14px var(--shade), inset 0 1px 0 var(--glass-edge); }
   .pills, .brand { background: var(--glass); border-color: var(--glass-edge); box-shadow: 0 6px 24px -10px color-mix(in srgb, var(--accent) 40%, transparent); }
   .todo label { background: var(--glass-in); }
   .dialog.card { background: color-mix(in srgb, var(--surface) 82%, transparent); }
@@ -52,10 +52,8 @@
     -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); max-height: calc(100vh - 36px); overflow-y: auto; }
   .top .brand { align-self: flex-start; background: transparent; border: 0; box-shadow: none; }
   .brand { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-edge); display: grid; place-items: center; }
-  .pills { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pills { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .pills::-webkit-scrollbar { display: none; }
-  .pills a { padding: 10px 14px; border-radius: 14px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.92rem; }
-  .pills a[aria-current="page"] { background: var(--ink); color: var(--surface); font-weight: 700; }
   .pills a:focus-visible, .brand:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #mode-btn { border-radius: 14px; padding: 9px 14px; }
 
@@ -104,9 +102,11 @@
   .todo label { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; transition: border-color .15s; }
   .todo label:hover { border-color: var(--accent); }
   .todo input { position: absolute; opacity: 0; }
-  .box { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--muted); flex: none; display: grid; place-items: center; transition: all .15s; }
-  .box svg { width: 15px; height: 15px; stroke: var(--on-color); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .2s; }
-  .todo input:checked + .box { background: var(--good); border-color: var(--good); }
+  .box { position: relative; overflow: hidden; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); flex: none; display: grid; place-items: center; transition: border-color .3s; }
+  .box::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: var(--good); transform: scale(0); transition: transform .5s cubic-bezier(.3, 1.2, .5, 1); }
+  .todo input:checked + .box::before { transform: scale(1.05); }
+  .box svg { position: relative; width: 15px; height: 15px; stroke: var(--on-color); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s .22s ease-out; }
+  .todo input:checked + .box { border-color: var(--good); }
   .todo input:checked + .box svg { stroke-dashoffset: 0; }
   .todo input:checked ~ .name { text-decoration: line-through; color: var(--muted); }
   .todo input:focus-visible + .box { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -153,8 +153,6 @@
   .wk small { color: var(--muted); font-size: 0.75rem; }
   .wk.on { background: var(--ink); border-color: var(--ink); } .wk.on small { color: var(--surface); }
   .wk.tdy:not(.on) { border-color: var(--accent); }
-  .ring { width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(var(--accent) var(--p), var(--line) 0); display: grid; place-items: center; }
-  .ring span { width: 28px; height: 28px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--ink); }
   .catcard .pc { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; float: right; }
   .bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 8px 0; }
   .bar i { display: block; height: 100%; border-radius: 99px; background: var(--c, var(--accent)); }
@@ -193,9 +191,9 @@
   .dlevel { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; min-height: 1.6em; }
   .dlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .hpill { width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
-  .hpill::before { content: ""; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 5px; flex: none; }
+  .hpill::before { content: ""; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 50%; flex: none; background: radial-gradient(circle, var(--good) 68%, transparent 70%) center / 0% 0% no-repeat; transition: background-size .5s ease-out, border-color .3s; }
   .hpill[aria-pressed="true"] { border-color: var(--good); }
-  .hpill[aria-pressed="true"]::before { background: var(--good); border-color: var(--good); }
+  .hpill[aria-pressed="true"]::before { background-size: 160% 160%; border-color: var(--good); }
   .scroll { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; min-width: 480px; }
   th, td { padding: 8px 6px; text-align: center; font-size: 0.85rem; }
@@ -203,8 +201,10 @@
   th.today { color: var(--accent-ink); font-weight: 700; }
   td.rowname { text-align: left; font-size: 0.95rem; }
   tr + tr td { border-top: 1px solid var(--line); }
-  .cell { width: 30px; height: 30px; border-radius: 9px; border: 2px solid var(--line); background: transparent; padding: 0; }
-  .cell[aria-pressed="true"] { background: var(--good); border-color: var(--good); }
+  .cell { position: relative; overflow: hidden; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ctl-edge); background: transparent; padding: 0; }
+  .cell::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: var(--good); transform: scale(0); transition: transform .5s cubic-bezier(.3, 1.2, .5, 1); }
+  .cell[aria-pressed="true"]::before { transform: scale(1); }
+  .cell[aria-pressed="true"] { border-color: var(--good); }
   td.rowend { text-align: right; }
   .off { color: var(--muted); opacity: .5; }
 
@@ -235,7 +235,7 @@
   .quest h2 { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .tag { font-size: 0.72rem; font-family: var(--font-body); font-weight: 700; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--cat) 18%, var(--surface)); color: var(--ink); border: 1px solid var(--cat); }
   .big { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
-  .future { font-family: var(--font-serif); font-style: italic; font-size: 1.7rem; color: var(--accent-ink); }
+  .futurewords { font-family: var(--font-serif); font-style: italic; font-size: 1.7rem; color: var(--accent-ink); }
   .train { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; justify-items: center; }
   .dc { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 0.75rem; color: var(--muted); background: transparent; padding: 0; }
   .dc.done { background: var(--accent); border-color: var(--accent); color: var(--on-color); font-weight: 700; }
@@ -278,14 +278,15 @@
   .actions .sp { flex: 1; }
   @media (max-width: 820px) {
     .wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    .top { position: static; flex-direction: row; align-items: center; padding: 6px; border-radius: 999px; max-height: none; overflow: visible; }
+    .top { position: static; flex-direction: row; align-items: center; padding: 6px; border-radius: 26px; max-height: none; overflow: visible; }
     .top .brand { align-self: center; }
-    .pills { flex: 1; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
-    .pills a { flex: none; border-radius: 999px; padding: 8px 14px; }
+    .pills { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .pills a { flex: none; width: 54px; height: 50px; border-radius: 16px; } .pills a svg { width: 38px; height: 38px; }
+    #nav-label { display: none; }
     #mode-btn { flex: none; border-radius: 999px; }
     .strip { flex-wrap: wrap; }
     .strip .week7 { order: -1; flex: 1 1 100%; gap: 3px; }
-    .wk { padding: 6px 0; } .wk .ring { width: 30px; height: 30px; } .wk .ring span { width: 23px; height: 23px; font-size: 0.7rem; }
+    .wk { padding: 6px 0; } .wk .rg { width: 32px !important; height: 32px !important; } .wk .rg b { font-size: 0.72rem; }
   }
 
   /* Motion, Duolingo style: springy overshoot easing, pages slide in sideways, cards pop up one by one */
@@ -302,16 +303,84 @@
   button { transition: transform .18s var(--spring), background-color .2s, border-color .2s, box-shadow .2s; }
   button:not(:disabled):hover { transform: translateY(-2px); }
   button:not(:disabled):active { transform: translateY(1px) scale(.96); transition-duration: .06s; }
-  .pills a { transition: background-color .25s, color .25s, transform .18s var(--spring); }
-  .pills a:hover { transform: translateX(4px); }
   .todo label, .chip, .mcell, .wday { transition: transform .2s var(--spring), border-color .15s, background-color .2s; }
   .todo label:active { transform: scale(.98); }
   .todo input:checked + .box { animation: pop .38s var(--spring); }
   .bar i, .seg i { transition: width .7s var(--spring); }
   .drop.on svg, .dc.done { animation: pop .35s var(--spring); }
-  .ring { transition: background .5s; }
   .overlay:not([hidden]) .dialog { animation: slideR .45s var(--spring); }
   @media (prefers-reduced-motion: reduce) { #view > *, .dialog, .box, .drop svg, .dc { animation: none !important; } }
+
+  /* ---------- Menu widgets: every tab is a small moving picture ---------- */
+  .top .brandrow { display: flex; align-items: center; gap: 10px; }
+  #nav-label { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+  .pills a { position: relative; height: 76px; border-radius: 18px; display: grid; place-items: center; color: var(--ink); background: var(--glass-in); border: 1px solid var(--glass-edge); transition: transform .3s var(--spring); }
+  .pills a:hover { transform: translateY(-3px) scale(1.05); }
+  .pills a:active { transform: scale(.92); }
+  .pills a svg { width: 50px; height: 50px; overflow: visible; }
+  .pills a svg * { transform-box: fill-box; transform-origin: center; }
+  .pills a svg text { font-family: var(--font-display); font-weight: 800; }
+  /* the highlight glides from tab to tab */
+  .glide { position: absolute; left: 0; top: 0; border-radius: 18px; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); pointer-events: none; transition: transform .5s var(--spring), width .3s, height .3s; }
+  /* each picture moves for a moment, then rests; pointing at it speeds it up */
+  .pills a .m { animation: var(--k) 5s calc(var(--i) * .35s) infinite both; }
+  .pills a:hover .m, .pills a:focus-visible .m { animation-duration: 2.2s; animation-delay: calc(var(--d, 0) * .12s); }
+  @keyframes kSpin  { 0% { transform: rotate(0); } 45%, 100% { transform: rotate(90deg); } }
+  @keyframes kBeat  { 0%, 30%, 100% { transform: scale(1); } 7% { transform: scale(1.18); } 14% { transform: scale(.96); } 21% { transform: scale(1.14); } }
+  @keyframes kFlip  { 0%, 100% { transform: scaleY(0); opacity: 1; } 1% { transform: scaleY(1); opacity: 1; } 30%, 99% { transform: scaleY(0); } }
+  @keyframes kLift  { 0%, 45%, 100% { transform: none; } 10% { transform: translateY(-7px) rotate(-10deg); } 20% { transform: translateY(2px); } 30% { transform: translateY(-7px) rotate(10deg); } 40% { transform: translateY(1px); } }
+  @keyframes kCheck { 0% { stroke-dashoffset: 12; } 14%, 100% { stroke-dashoffset: 0; } }
+  @keyframes kArrow { 0% { transform: translate(16px, -16px); opacity: 0; } 12% { transform: translate(-1px, 1px); opacity: 1; } 18%, 92% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+  @keyframes kPencil { 0%, 50%, 100% { transform: none; } 10% { transform: translate(9px, 0); } 18% { transform: translate(0, 6px); } 28% { transform: translate(9px, 6px); } 40% { transform: translate(4px, -3px); } }
+  @keyframes kWrite { 0% { stroke-dashoffset: 18; } 14%, 100% { stroke-dashoffset: 0; } }
+  @keyframes kCoin  { 0%, 40%, 100% { transform: none; } 10% { transform: translateY(-6px) scaleX(0); } 20% { transform: translateY(-8px) scaleX(1); } 30% { transform: scaleX(0); } }
+  @keyframes kDrop  { 0% { transform: translateY(-18px); opacity: 0; } 12% { transform: translateY(0); opacity: 1; } 17% { transform: translateY(-4px); } 22%, 100% { transform: none; opacity: 1; } }
+  @keyframes kWobble { 0%, 32%, 100% { transform: none; } 8% { transform: rotate(-9deg); } 16% { transform: rotate(8deg); } 24% { transform: rotate(-4deg); } }
+  @keyframes kDot   { 0%, 24%, 100% { transform: scale(1); } 10% { transform: scale(1.7); } }
+
+  /* ---------- Rings, liquid circle, and everything that fills ---------- */
+  .rg { position: relative; display: inline-grid; place-items: center; }
+  .rg svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .rg circle { fill: none; }
+  .rg .rt { stroke: color-mix(in srgb, currentColor 14%, transparent); }
+  .rf { fill: none; stroke-linecap: round; stroke-dasharray: 100 100; transition: stroke-dashoffset 1.1s cubic-bezier(.3, .9, .3, 1), opacity .25s; }
+  .rg b { position: relative; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .wk .rg b { font-family: var(--font-body); font-weight: 500; font-size: 0.8rem; }
+  .wk { transition: transform .18s var(--spring), background-color .35s, color .35s; } .wk.on { color: var(--surface); }
+  .hw .hn { min-height: 2.6em; display: grid; place-items: center; }
+  .fillc { position: relative; isolation: isolate; overflow: hidden; width: 112px; height: 112px; padding: 0; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--good) 45%, transparent); background: color-mix(in srgb, var(--good) 8%, transparent); display: grid; place-content: center; text-align: center; color: var(--ink); transition: color .5s .3s, border-color .4s, transform .25s var(--spring); }
+  .fillc b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 2.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .fillc small { font-size: 0.8rem; }
+  .fillc .liq { position: absolute; z-index: -1; left: -30%; top: 0; width: 160%; height: 160%; transform: translateY(100%); transition: transform 1.3s cubic-bezier(.35, .1, .25, 1); }
+  .fillc .liq::before { content: ""; position: absolute; inset: 0; border-radius: 42%; background: var(--good); animation: spin 5s linear infinite; }
+  .fillc[aria-pressed="true"] { color: var(--on-good); border-color: var(--good); background: var(--good); transition: color .5s .3s, border-color .4s, background-color .1s 1.25s, transform .25s var(--spring); }
+  .fillc[aria-pressed="true"] .liq { transform: translateY(-15%); }
+  .fillc.rest { border-style: dashed; border-color: var(--ctl-edge); background: transparent; color: var(--muted); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .dots i { transition: background-color .5s, transform .4s var(--spring); } .dots i.on { transform: scale(1.15); }
+  .day { transition: background-color .7s, color .5s, transform .18s var(--spring); }
+  .drop svg { transition: fill .4s, stroke .4s; }
+  .chipb { transition: transform .18s var(--spring), background-color .3s, color .3s; }
+  .chart .ln, .chart .ar { transition: d .9s cubic-bezier(.3, .9, .3, 1); }
+  .chart .pt { transition: cy .9s cubic-bezier(.3, .9, .3, 1), cx .5s, fill .4s; }
+  .chart .sb { transition: y .8s cubic-bezier(.3, .9, .3, 1), height .8s cubic-bezier(.3, .9, .3, 1), fill .4s; }
+  .peb { transform-box: fill-box; transform-origin: center; transition: opacity .9s, transform .6s var(--spring); }
+  .flame.lit path { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 1.5s ease-in-out infinite; } .flame.lit path + path { animation-duration: 1.1s; }
+  @keyframes flick { 0%, 100% { transform: none; } 30% { transform: scale(.94, 1.07) skewX(3deg); } 65% { transform: scale(1.05, .95) skewX(-3deg); } }
+  /* opening a page: things fill up from empty */
+  @keyframes fromEmpty { from { stroke-dashoffset: 100; } } @keyframes fromFlat { from { width: 0; } } @keyframes fromDry { from { transform: translateY(100%); } }
+  @keyframes drawLine { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } } @keyframes fadeIn { from { opacity: 0; } }
+  @keyframes growUp { from { transform: scaleY(0); } } @keyframes fallIn { from { transform: translateY(-90px); opacity: 0; } }
+  .opening .rf { animation: fromEmpty 1.2s .2s cubic-bezier(.3, .9, .3, 1) backwards; }
+  .opening .bar i { animation: fromFlat 1s .2s cubic-bezier(.3, .9, .3, 1) backwards; }
+  .opening .liq { animation: fromDry 1.3s .2s cubic-bezier(.35, .1, .25, 1) backwards; }
+  .opening .ln { animation: drawLine 1.3s .25s ease-out backwards; } .opening .ar, .opening .pt { animation: fadeIn .7s .9s backwards; }
+  .opening .sb { transform-box: fill-box; transform-origin: 50% 100%; animation: growUp .8s .25s var(--spring) backwards; }
+  .opening .peb { animation: fallIn .7s calc(.15s + var(--n) * .13s) cubic-bezier(.3, 1.3, .5, 1) backwards; }
+  @media (max-width: 820px) { .pills a, .glide { border-radius: 16px; } .pills a { width: 56px; height: 52px; } .pills a svg { width: 38px; height: 38px; } }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+  #fx i { position: absolute; border-radius: 3px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   /* Widgets: small square-ish tiles on a 4-column bento grid */
   .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
@@ -323,15 +392,11 @@
   .widget .wbig { font-family: var(--font-display); font-weight: 800; font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
   .widget .wbig small { font-size: 1rem; color: var(--muted); font-weight: 500; }
   .widget.center { align-items: center; text-align: center; justify-content: center; }
-  .bring { width: 96px; height: 96px; border-radius: 50%; background: conic-gradient(var(--c, var(--accent)) var(--p), color-mix(in srgb, var(--ink) 12%, transparent) 0); display: grid; place-items: center; transition: background .6s; }
-  .bring span { width: 74px; height: 74px; border-radius: 50%; background: color-mix(in srgb, var(--surface) 88%, transparent); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
   .flame { width: 44px; height: 52px; }
   .stepper { display: flex; align-items: center; gap: 10px; }
   .stepper button { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 1.3rem; line-height: 1; }
   .hw { gap: 12px; }
   .hw .hn { font-weight: 700; overflow-wrap: anywhere; }
-  .hw .tick { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; }
-  .hw .tick[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: var(--on-color); font-weight: 700; }
   .nextrow { display: flex; gap: 10px; align-items: center; }
   .nextrow .tm { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; min-width: 4.2ch; font-variant-numeric: tabular-nums; }
   .minical { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; font-size: 0.74rem; }
@@ -345,14 +410,18 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#today" aria-label="Today">
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3.2" fill="var(--good)"/><ellipse cx="12" cy="13.2" rx="7" ry="3" fill="var(--accent)"/><ellipse cx="12" cy="8" rx="5" ry="2.7" fill="var(--accent2)"/><ellipse cx="12" cy="3.6" rx="3" ry="2.2" fill="var(--c-hobby)"/></svg>
-    </a>
+    <div class="brandrow">
+      <a class="brand" href="#today" aria-label="Today">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3.2" fill="var(--good)"/><ellipse cx="12" cy="13.2" rx="7" ry="3" fill="var(--accent)"/><ellipse cx="12" cy="8" rx="5" ry="2.7" fill="var(--accent2)"/><ellipse cx="12" cy="3.6" rx="3" ry="2.2" fill="var(--c-hobby)"/></svg>
+      </a>
+      <span id="nav-label" aria-hidden="true"></span>
+    </div>
     <nav class="pills" id="nav" aria-label="Pages"></nav>
     <button type="button" id="mode-btn" data-act="mode">Auto</button>
   </header>
   <main id="view"></main>
 </div>
+<div id="fx" aria-hidden="true"></div>
 
 <!-- Add / edit calendar event -->
 <div class="overlay" id="overlay" hidden>
@@ -480,7 +549,7 @@ function applyTheme() {
   const set = (k, v) => st.setProperty(k, v);
   ["bg", "surface", "ink", "muted", "line", "accent", "accent2"].forEach(k => set("--" + k, hex(t[k])));
   set("--accent-ink", hex(t.accentInk)); t.blobs.forEach((c, i) => set("--blob" + (i + 1), c)); set("--on-color", t.on);
-  set("--good", dark ? "#3fcf94" : "#14875a"); set("--bad", dark ? "#ff7a70" : "#cf3f37");
+  set("--good", dark ? "#3fcf94" : "#14875a"); set("--shade", dark ? "rgba(0,0,0,.6)" : "rgba(18,28,43,.3)"); set("--glass-edge", dark ? "rgba(255,255,255,.14)" : "rgba(255,255,255,.45)"); set("--on-good", dark ? "#0e141d" : "#ffffff"); set("--bad", dark ? "#ff7a70" : "#cf3f37");
   [["school", "#2f5bea", "#7b9bff"], ["sport", "#14875a", "#3fcf94"], ["study", "#7a4fd1", "#b79cff"], ["hobby", "#b86e00", "#f2b84b"], ["other", "#5d6b7c", "#93a1b4"]]
     .forEach(([n, a, b]) => set("--c-" + n, dark ? b : a));
   st.colorScheme = dark ? "dark" : "light";
@@ -504,11 +573,14 @@ function pctOn(d) {                                           // share of that d
   const hs = S.habits.filter(h => scheduled(h, d));
   return hs.length ? 100 * hs.filter(h => isDone(h.id, d)).length / hs.length : 0;
 }
-function toggleHabit(id, d) {
-  const k = keyOf(d), set = new Set(S.log[k] || []);
-  set.has(id) ? set.delete(id) : set.add(id);
-  S.log[k] = [...set]; save(); render();
+function toggleHabit(id, d, el) {
+  const k = keyOf(d), set = new Set(S.log[k] || []), add = !set.has(id), box = el && (el.parentNode.querySelector(".box") || el).getBoundingClientRect();
+  add ? set.add(id) : set.delete(id);
+  S.log[k] = [...set]; save(); later(el);
+  if (add && box) { burst(box.left + box.width / 2, box.top + box.height / 2); if (pctOn(d) === 100) setTimeout(() => burst(innerWidth / 2, innerHeight * .45, true), 700); }
 }
+// where a ticked row leaves the screen (frog, low-energy list), wait so you see the circle fill first
+const later = el => el && el.closest('[data-key="frog"], [data-key="three"]') && !calm() ? setTimeout(render, 650) : render();
 function streak(h) {                                          // consecutive scheduled days done
   let n = 0;
   for (let back = 0; back < 400; back++) {
@@ -549,7 +621,9 @@ const score = d => { const c = cats(d).filter(x => x.total > 0); return c.length
 /* small html builders */
 const CHK = '<span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 const row = (change, id, on, label, extra = "", k = "") =>
-  `<li><label><input type="checkbox" data-change="${change}" data-id="${id}"${k ? ` data-k="${k}"` : ""}${on ? " checked" : ""}>${CHK}<span class="name">${label}</span>${extra}</label></li>`;
+  `<li data-key="${change}-${id}"><label><input type="checkbox" data-change="${change}" data-id="${id}"${k ? ` data-k="${k}"` : ""}${on ? " checked" : ""}>${CHK}<span class="name">${label}</span>${extra}</label></li>`;
+// a ring that fills: p is 0-100. Only stroke-dashoffset changes, so the browser can glide between values
+const ring = (p, size, inner, color = "var(--accent)", sw = 4.5) => `<span class="rg" style="width:${size}px;height:${size}px"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="rt" cx="20" cy="20" r="${19 - sw / 2}" stroke-width="${sw}"/><circle class="rf" cx="20" cy="20" r="${19 - sw / 2}" stroke-width="${sw}" pathLength="100" stroke="${color}" style="stroke-dashoffset:${100 - p};opacity:${p > 0 ? 1 : 0}"/></svg><b data-bump>${inner}</b></span>`;
 const head = (a, b, right = "") => `<div class="phd"><h1>${a} <em>${b}</em></h1>${right}</div>`;
 const nav = (prev, next, label, today) => `<div class="nav"><button type="button" data-act="${prev}" aria-label="Previous">‹</button>${today ? `<button type="button" data-act="${today}">Today</button>` : ""}<button type="button" data-act="${next}" aria-label="Next">›</button></div><span class="title">${label}</span>`;
 const chipRadios = (name, opts, cur, attr) => opts.map(([v, l]) => `<label class="cat-chip" ${attr}="${v}"><input type="radio" name="${name}" value="${v}"${v === cur ? " checked" : ""}><span>${l}</span></label>`).join("");
@@ -560,9 +634,9 @@ let viewKey = todayKey();
 function pebbles(cs) {
   const stones = [["habits", 92, 74, 18], ["tasks", 66, 58, 15], ["fitness", 44, 42, 12], ["trackers", 26, 28, 9]];     // bottom to top: id, centre y, half-width, half-height
   let s = '<svg width="150" height="120" viewBox="0 0 150 120" role="img" aria-label="Stack of four pebbles, one per category">';
-  stones.forEach(([id, cy, rx, ry]) => {
+  stones.forEach(([id, cy, rx, ry], n) => {
     const c = cs.find(x => x.id === id), p = c.total ? c.done / c.total : 0;
-    s += `<ellipse cx="75" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c.color}" opacity="${(0.25 + 0.75 * p).toFixed(2)}"/>`;
+    s += `<ellipse class="peb" cx="75" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c.color}" style="--n:${n};opacity:${(0.25 + 0.75 * p).toFixed(2)}"/>`;
   });
   return s + "</svg>";
 }
@@ -572,37 +646,27 @@ function pgToday() {
   const ts = tasksOn(k).sort(byPri), open = ts.filter(t => !t.done), start = mondayOf(d);
   const strip = Array.from({ length: 7 }, (_, i) => {
     const x = addDays(start, i), kk = keyOf(x);
-    return `<button type="button" class="wk${kk === k ? " on" : ""}${kk === tk ? " tdy" : ""}" data-act="viewDay" data-k="${kk}" aria-pressed="${kk === k}" aria-label="${x.toDateString()}"><small>${WD[x.getDay()]}</small><span class="ring" style="--p:${kk > tk ? 0 : score(x)}%"><span>${x.getDate()}</span></span></button>`;
+    return `<button type="button" class="wk${kk === k ? " on" : ""}${kk === tk ? " tdy" : ""}" data-act="viewDay" data-k="${kk}" aria-pressed="${kk === k}" aria-label="${x.toDateString()}"><small>${WD[x.getDay()]}</small>${ring(kk > tk ? 0 : score(x), 38, x.getDate(), "var(--accent)", 4)}</button>`;
   }).join("");
-  const hero = `<section class="card hero"><div>
+  const hero = `<section class="card hero" data-key="hero"><div>
       <div class="greet">${isT ? greet + ", " + esc(S.name) : "Looking at another day"}</div>
       <div class="dayname">${fmtDate(d, { weekday: "long" })}</div>
       <div class="sub">${fmtDate(d, { day: "numeric", month: "long", year: "numeric" })}</div>
       <div style="margin-top:12px"><button type="button" class="${S.lowEnergy ? "dark" : ""}" data-act="low" aria-pressed="${S.lowEnergy}">Low-energy day?</button></div>
     </div><div class="side">
-      <div><div class="pct" style="color:${lv.color}">${sc}%</div><div class="sub">${lv.name}</div>
+      <div><div class="pct" style="color:${lv.color}"><span data-count="${sc}">${sc}</span>%</div><div class="sub">${lv.name}</div>
         <div class="legend" style="margin-top:8px">${cs.map(c => `<span style="--c:${c.color}">${c.name} ${c.done}/${c.total}</span>`).join("")}</div></div>
       ${pebbles(cs)}</div></section>`;
-  const stripCard = `<section class="card strip"><button type="button" data-act="wkPrev" aria-label="Previous week">‹</button><div class="week7">${strip}</div><button type="button" data-act="wkNext" aria-label="Next week">›</button><button type="button" data-act="wkToday">Today</button></section>`;
+  const stripCard = `<section class="card strip" data-key="strip"><button type="button" data-act="wkPrev" aria-label="Previous week">‹</button><div class="week7">${strip}</div><button type="button" data-act="wkNext" aria-label="Next week">›</button><button type="button" data-act="wkToday">Today</button></section>`;
   if (S.lowEnergy) {
     const picks = [...open.map(t => ({ ty: "t", id: t.id, label: esc(t.title) })), ...S.habits.filter(h => scheduled(h, d) && !isDone(h.id, d)).map(h => ({ ty: "h", id: h.id, label: esc(h.name) }))].slice(0, 3);
-    return hero + stripCard + `<section class="card"><h2>Just these three</h2><ul class="todo">${picks.map(p => row(p.ty === "t" ? "tickTask" : "tickHabit", p.id, false, p.label, "", k)).join("") || '<li class="empty">Nothing left. Rest well.</li>'}</ul></section>`;
+    return hero + stripCard + `<section class="card" data-key="three"><h2>Just these three</h2><ul class="todo">${picks.map(p => row(p.ty === "t" ? "tickTask" : "tickHabit", p.id, false, p.label, "", k)).join("") || '<li class="empty">Nothing left. Rest well.</li>'}</ul></section>`;
   }
-  const catCards = cs.map(c => {
-    const p = c.total ? Math.round(100 * c.done / c.total) : 0;
-    return `<div class="card catcard" style="--c:${c.color}"><span class="pc">${p}%</span><h2>${c.name}</h2><div class="bar"><i style="width:${p}%"></i></div><div class="sub">${c.done} of ${c.total} done</div>${c.open.length ? `<ul class="open">${c.open.slice(0, 3).map(o => `<li>${esc(o)}</li>`).join("")}</ul>` : ""}</div>`;
-  }).join("");
-  const frog = open[0] ? `<section class="card frog"><h2>Eat the frog first</h2><ul class="todo">${row("tickTask", open[0].id, false, esc(open[0].title), open[0].time ? `<span class="meta">${open[0].time}</span>` : "")}</ul></section>` : "";
+  const frog = open[0] ? `<section class="card frog" data-key="frog"><h2>Eat the frog first</h2><ul class="todo">${row("tickTask", open[0].id, false, esc(open[0].title), open[0].time ? `<span class="meta">${open[0].time}</span>` : "")}</ul></section>` : "";
   const evs = eventsOn(d);
   const schedule = `<div class="card"><div class="head"><h2>Schedule</h2><button type="button" class="small" data-act="addEvDay" data-k="${k}">+ Event</button></div>${evs.length ? `<div class="evs">${evs.map(chipHtml).join("")}</div>` : '<p class="empty">No events.</p>'}</div>`;
   const hs = S.habits.filter(h => scheduled(h, d));
-  const habits = `<div class="card"><h2>Habits</h2><ul class="todo">${hs.map(h => row("tickHabit", h.id, isDone(h.id, d), esc(h.name), `<span class="dots" title="Last 7 days">${Array.from({ length: 7 }, (_, i) => { const x = addDays(d, i - 6); return scheduled(h, x) ? `<i class="${isDone(h.id, x) ? "on" : ""}"></i>` : '<i class="off"></i>'; }).join("")}</span>`, k)).join("") || '<li class="empty">No habits today.</li>'}</ul></div>`;
   const w = S.water[k] || 0, mo = S.mood[k] || 0, en = S.energy[k] || 0, sl = S.sleep[k];
-  const trackers = `<div class="card"><h2>Trackers</h2>
-    <div class="sub">Water, ${w} of ${WATER_GOAL} glasses</div><div class="drops">${Array.from({ length: WATER_GOAL }, (_, i) => `<button type="button" class="drop${i < w ? " on" : ""}" data-act="water" data-k="${k}" data-n="${i + 1}" aria-label="${i + 1} glasses"><svg viewBox="0 0 22 26"><path d="M11 2C11 2 3 11 3 16a8 8 0 0016 0C19 11 11 2 11 2z"/></svg></button>`).join("")}</div>
-    <div class="sec"><h3>Mood</h3><div class="chiprow">${MOODS.map((m, i) => `<button type="button" class="chipb${mo === i + 1 ? " on" : ""}" data-act="mood" data-k="${k}" data-n="${i + 1}" aria-pressed="${mo === i + 1}">${m}</button>`).join("")}</div></div>
-    <div class="sec"><h3>Energy</h3><div class="chiprow">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="chipb${en === i ? " on" : ""}" data-act="energy" data-k="${k}" data-n="${i}" aria-pressed="${en === i}">${i}</button>`).join("")}</div></div>
-    <div class="sec"><label class="f" for="sl-q">Hours slept</label><input id="sl-q" type="number" min="0" max="16" step="0.5" value="${sl ? sl.hours : ""}" data-change="sleepQuick" data-k="${k}" placeholder="8"></div></div>`;
   const tasks = `<div class="card"><h2>Tasks</h2><ul class="todo">${ts.map(t => row("tickTask", t.id, t.done, esc(t.title), `<i class="pri ${t.pri}"></i>${t.time ? `<span class="meta">${t.time}</span>` : ""}`)).join("") || '<li class="empty">No tasks for this day.</li>'}</ul>
     <form class="row" data-form="addTask"><input type="hidden" name="date" value="${k}"><div class="grow"><label class="f" for="tq">Add a task</label><input id="tq" type="text" name="title" maxlength="80" required placeholder="What needs doing?"></div><button class="primary" type="submit">Add</button></form></div>`;
   const up = [];
@@ -616,12 +680,12 @@ function pgToday() {
   const doneH = hs.filter(h => isDone(h.id, d)).length, pH = hs.length ? Math.round(100 * doneH / hs.length) : 0;
   const doneT = ts.filter(t => t.done).length, pT = ts.length ? Math.round(100 * doneT / ts.length) : 0;
   const best = Math.max(0, ...S.habits.map(streak));
-  const flame = '<svg class="flame" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 2c2 9 12 14 12 28a12 12 0 01-24 0c0-6 3-9 5-12 1 4 3 6 5 6 0-8 0-14 2-22z" fill="var(--c-hobby)"/><path d="M22 28c3 4 6 6 6 11a6 6 0 01-12 0c0-4 3-6 6-11z" fill="var(--surface)" opacity=".75"/></svg>';
-  const wHab = `<div class="card widget center w1"><div class="wt">Habits</div><div class="bring" style="--p:${pH}%;--c:var(--good)"><span>${doneH}/${hs.length}</span></div></div>`;
-  const wTask = `<div class="card widget center w1"><div class="wt">Tasks</div><div class="bring" style="--p:${pT}%;--c:var(--accent)"><span>${doneT}/${ts.length}</span></div></div>`;
-  const wStreak = `<div class="card widget center w1"><div class="wt">Best streak</div>${flame}<div class="wbig">${best} <small>${best === 1 ? "day" : "days"}</small></div></div>`;
+  const flame = '<svg class="flame' + (best ? " lit" : "") + '" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 2c2 9 12 14 12 28a12 12 0 01-24 0c0-6 3-9 5-12 1 4 3 6 5 6 0-8 0-14 2-22z" fill="var(--c-hobby)"/><path d="M22 28c3 4 6 6 6 11a6 6 0 01-12 0c0-4 3-6 6-11z" fill="var(--surface)" opacity=".75"/></svg>';
+  const wHab = `<div class="card widget center w1"><div class="wt">Habits</div>${ring(pH, 104, doneH + "/" + hs.length, "var(--good)")}</div>`;
+  const wTask = `<div class="card widget center w1"><div class="wt">Tasks</div>${ring(pT, 104, doneT + "/" + ts.length)}</div>`;
+  const wStreak = `<div class="card widget center w1"><div class="wt">Best streak</div>${flame}<div class="wbig"><span data-bump>${best}</span> <small>${best === 1 ? "day" : "days"}</small></div></div>`;
   const wSleep = `<div class="card widget w1"><div class="wt">Sleep</div><div class="wbig">${sl ? sl.hours : "–"}<small> h</small></div><label class="f" for="sl-q" style="margin:0">Hours slept</label><input id="sl-q" type="number" min="0" max="16" step="0.5" value="${sl ? sl.hours : ""}" data-change="sleepQuick" data-k="${k}" placeholder="8"></div>`;
-  const wWater = `<div class="card widget w2"><div class="wt">Water</div><div class="stepper"><button type="button" data-act="water" data-k="${k}" data-n="${Math.max(w, 1)}" aria-label="One glass less" ${w ? "" : "disabled"}>−</button><div class="wbig">${w}<small>/${WATER_GOAL}</small></div><button type="button" data-act="water" data-k="${k}" data-n="${Math.min(w + 1, WATER_GOAL)}" aria-label="One glass more" ${w >= WATER_GOAL ? "disabled" : ""}>+</button></div><div class="drops">${Array.from({ length: WATER_GOAL }, (_, i) => `<button type="button" class="drop${i < w ? " on" : ""}" data-act="water" data-k="${k}" data-n="${i + 1}" aria-label="${i + 1} glasses"><svg viewBox="0 0 22 26"><path d="M11 2C11 2 3 11 3 16a8 8 0 0016 0C19 11 11 2 11 2z"/></svg></button>`).join("")}</div></div>`;
+  const wWater = `<div class="card widget w2"><div class="wt">Water</div><div class="stepper"><button type="button" data-act="water" data-k="${k}" data-n="${Math.max(w, 1)}" aria-label="One glass less" ${w ? "" : "disabled"}>−</button><div class="wbig"><span data-bump>${w}</span><small>/${WATER_GOAL}</small></div><button type="button" data-act="water" data-k="${k}" data-n="${Math.min(w + 1, WATER_GOAL)}" aria-label="One glass more" ${w >= WATER_GOAL ? "disabled" : ""}>+</button></div><div class="drops">${Array.from({ length: WATER_GOAL }, (_, i) => `<button type="button" class="drop${i < w ? " on" : ""}" data-act="water" data-k="${k}" data-n="${i + 1}" aria-label="${i + 1} glasses"><svg viewBox="0 0 22 26"><path d="M11 2C11 2 3 11 3 16a8 8 0 0016 0C19 11 11 2 11 2z"/></svg></button>`).join("")}</div></div>`;
   const wMood = `<div class="card widget w2"><div class="wt">Mood and energy</div><div class="chiprow">${MOODS.map((m, i) => `<button type="button" class="chipb${mo === i + 1 ? " on" : ""}" data-act="mood" data-k="${k}" data-n="${i + 1}" aria-pressed="${mo === i + 1}">${m}</button>`).join("")}</div><div class="chiprow">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="chipb${en === i ? " on" : ""}" data-act="energy" data-k="${k}" data-n="${i}" aria-pressed="${en === i}">${i}</button>`).join("")}</div></div>`;
   const nowT = new Date().toTimeString().slice(0, 5);
   const nextEv = evs.filter(e => !isT || !e.start || e.start >= nowT)[0];
@@ -631,7 +695,7 @@ function pgToday() {
   const wSched = schedule.replace('<div class="card"><div class="head"><h2>Schedule</h2>','<div class="card widget w2"><div class="head" style="margin:0"><div class="wt" style="flex:1">Schedule</div>');
   const wRem = reminders.replace('<div class="card"><h2>Reminders</h2>','<div class="card widget w2"><div class="wt">Reminders</div>');
   const wComing = coming.replace('<div class="card"><h2>Coming up</h2>','<div class="card widget w2"><div class="wt">Coming up</div>');
-  return hero + stripCard + frog + `<section class="bento">${wHab}${wTask}${wStreak}${wSleep}${wWater}${wMood}${wNext}${wHabList}${wTasks}${wSched}${wRem}${wComing}</section>`;
+  return hero + stripCard + frog + `<section class="bento" data-key="bento">${wHab}${wTask}${wStreak}${wSleep}${wWater}${wMood}${wNext}${wHabList}${wTasks}${wSched}${wRem}${wComing}</section>`;
 }
 
 /* ================= Page: Habits ================= */
@@ -643,12 +707,12 @@ function chartSvg() {
   [[25, "Good"], [50, "Even better"], [80, "Almost there"], [100, "You made it"]].forEach(([v, n]) => {
     s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${n}</text>`; });
   const line = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  s += `<path d="${line} L${x(pts.length - 1)},${y(0)} L${x(0)},${y(0)} Z" fill="var(--accent)" opacity="0.12"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<path d="${line} L${x(pts.length - 1)},${y(0)} L${x(0)},${y(0)} Z" fill="var(--accent)" class="ar" opacity="0.12"/><path class="ln" pathLength="1" d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   const every = Math.ceil(days.length / 7);
   pts.forEach((v, i) => {
     const diff = i ? v - pts[i - 1] : 0, today = i === days.length - 1;
     const c = today ? "var(--accent)" : diff > 0 ? "var(--good)" : diff < 0 ? "var(--bad)" : "var(--muted)";   // green better, red worse, blue today
-    s += `<circle cx="${x(i)}" cy="${y(v)}" r="${days.length > 20 ? 4 : 5}" fill="${c}" stroke="var(--surface)" stroke-width="2"><title>${fmtDate(days[i], { weekday: "short", day: "numeric", month: "short" })}: ${level(v).name}</title></circle>`;
+    s += `<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="${days.length > 20 ? 4 : 5}" fill="${c}" stroke="var(--surface)" stroke-width="2"><title>${fmtDate(days[i], { weekday: "short", day: "numeric", month: "short" })}: ${level(v).name}</title></circle>`;
     if ((days.length - 1 - i) % every === 0) s += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${days[i].getDate()}/${days[i].getMonth() + 1}</text>`;
   });
   return s + "</svg>";
@@ -658,12 +722,12 @@ function pgHabits() {
   const tiles = `<section class="tiles"><div class="card tile"><div class="label">Today</div><div class="value" style="color:${lt.color}">${lt.name}</div></div>
     <div class="card tile"><div class="label">This week</div><div class="value" style="color:${lw.color}">${lw.name}</div></div>
     <div class="card tile"><div class="label">Best streak</div><div class="value">${best} ${best === 1 ? "day" : "days"}</div></div></section>`;
-  const hs = S.habits.filter(h => scheduled(h, t));
   const habW = `<section class="bento">${S.habits.map(h => { const on = scheduled(h, t), n = streak(h);
-    return `<div class="card widget hw w1"><div class="wt"><span class="hn">${esc(h.name)}</span></div><div class="wbig">${n}<small> ${n === 1 ? "day" : "days"}</small></div>
-      <span class="dots">${Array.from({ length: 7 }, (_, i) => { const x = addDays(t, i - 6); return scheduled(h, x) ? `<i class="${isDone(h.id, x) ? "on" : ""}"></i>` : '<i class="off"></i>'; }).join("")}</span>
-      ${on ? `<button type="button" class="tick" data-act="gridCell" data-id="${h.id}" data-back="0" aria-pressed="${isDone(h.id, t)}">${isDone(h.id, t) ? "Done today" : "Mark done"}</button>` : '<span class="sub">Rest day</span>'}</div>`; }).join("")}</section>`;
-  const main = `<section class="main"><div class="card"><h2>New habit</h2>
+    const done = isDone(h.id, t), inner = `<span class="liq"></span><span><b data-bump>${n}</b><small>${n === 1 ? "day" : "days"}</small></span>`;
+    return `<div class="card widget center hw w1" data-key="hw-${h.id}"><div class="hn">${esc(h.name)}</div>
+      ${on ? `<button type="button" class="fillc" data-act="gridCell" data-id="${h.id}" data-back="0" aria-pressed="${done}" aria-label="${esc(h.name)}, done today. Streak ${n}">${inner}</button>` : `<div class="fillc rest"><span><b>${n}</b><small>Rest day</small></span></div>`}
+      <span class="dots">${Array.from({ length: 7 }, (_, i) => { const x = addDays(t, i - 6); return scheduled(h, x) ? `<i class="${isDone(h.id, x) ? "on" : ""}"></i>` : '<i class="off"></i>'; }).join("")}</span></div>`; }).join("")}</section>`;
+  const main = `<section class="main"><div class="card">
     <form class="row" data-form="addHabit"><div class="grow"><label class="f" for="nh">New habit</label><input id="nh" type="text" name="name" maxlength="40" required></div><button class="primary" type="submit">Add</button></form></div>
     <div class="card"><div class="head"><h2>Progress</h2><div class="toggle" role="group" aria-label="Time range">${[7, 14, 30].map(n => `<button type="button" data-act="range" data-n="${n}" aria-pressed="${range === n}">${n} days</button>`).join("")}</div></div>${chartSvg()}</div></section>`;
   // month calendar, coloured by level
@@ -756,7 +820,7 @@ function pgGoals() {
   const q = S.quests, f = S.future, left = f.date ? Math.ceil((fromKey(f.date) - new Date()) / DAY) : null;
   const first = q.map(x => ({ q: x, s: x.steps.find(s => !s.done) })).find(x => x.s);
   const tags = [["school", "School"], ["sport", "Sport"], ["study", "Study"], ["hobby", "Hobby"], ["other", "Other"]];
-  const top = `<div class="cols"><div class="card"><h2>Future you</h2><div class="future">${esc(f.words) || "Who are you becoming?"}</div>${left != null ? `<p class="sub" style="margin:6px 0 0">${left >= 0 ? left + " days to meet future you" : "Date passed " + -left + " days ago"}</p>` : ""}
+  const top = `<div class="cols"><div class="card"><h2>Future you</h2><div class="futurewords">${esc(f.words) || "Who are you becoming?"}</div>${left != null ? `<p class="sub" style="margin:6px 0 0">${left >= 0 ? left + " days to meet future you" : "Date passed " + -left + " days ago"}</p>` : ""}
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><div style="flex:3 1 160px"><label class="f" for="fw">Three words</label><input id="fw" type="text" maxlength="50" value="${esc(f.words)}" data-input="futureWords" placeholder="calm, focused, strong"></div><div style="flex:1 1 130px"><label class="f" for="fd">By</label><input id="fd" type="date" value="${esc(f.date)}" data-change="futureDate"></div></div></div>
     <div class="card"><h2>First move</h2>${first ? `<ul class="todo">${row("tickStep", first.s.id, false, esc(first.s.text), "", first.q.id)}</ul>` : '<p class="empty">Add a goal and a first step.</p>'}</div></div>`;
   const cards = q.map(x => { const done = x.steps.filter(s => s.done).length, p = x.steps.length ? Math.round(100 * done / x.steps.length) : 0;
@@ -813,7 +877,7 @@ function pgWellbeing() {
   let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hours slept each night">`;
   [0, 4, 8, 12].forEach(v => { svg += `<line x1="${L}" x2="${W - R}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)" ${v === 8 ? 'stroke-dasharray="4 4" stroke="var(--muted)"' : ""}/><text x="${L - 6}" y="${yy(v) + 4}" text-anchor="end">${v}h</text>`; });
   keys.forEach((k, i) => { const r = S.sleep[k], h = r ? +r.hours : 0, x = L + i * bw;
-    svg += `<g data-act="sleepPick" data-k="${k}" style="cursor:pointer"><rect x="${x}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent"/>${h ? `<rect x="${x + 1.5}" y="${yy(h)}" width="${bw - 3}" height="${H - B - yy(h)}" rx="3" fill="${h >= 8 ? "var(--good)" : "var(--accent)"}"><title>${k}: ${h}h</title></rect>` : ""}${k === wbSel ? `<rect x="${x + 0.5}" y="${T}" width="${bw - 1}" height="${H - T - B}" fill="none" stroke="var(--ink)" rx="3"/>` : ""}</g>`;
+    svg += `<g data-act="sleepPick" data-k="${k}" style="cursor:pointer"><rect x="${x}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent"/>${h ? `<rect x="${x + 1.5}" y="${yy(h)}" width="${bw - 3}" height="${H - B - yy(h)}" class="sb" rx="3" fill="${h >= 8 ? "var(--good)" : "var(--accent)"}"><title>${k}: ${h}h</title></rect>` : ""}${k === wbSel ? `<rect x="${x + 0.5}" y="${T}" width="${bw - 1}" height="${H - T - B}" fill="none" stroke="var(--ink)" rx="3"/>` : ""}</g>`;
     if ((i + 1) % 5 === 0 || i === 0) svg += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${i + 1}</text>`; });
   svg += "</svg>";
   const rec = S.sleep[wbSel] || {}, mo = S.mood[wbSel] || 0, en = S.energy[wbSel] || 0, sd = fromKey(wbSel);
@@ -912,23 +976,126 @@ function pgStyle() {
 const PAGES = [["today", "Today", pgToday], ["habits", "Habits", pgHabits], ["planner", "Calendar", pgPlanner], ["tasks", "Tasks", pgTasks], ["goals", "Goals", pgGoals],
   ["fitness", "Fitness", pgFitness], ["wellbeing", "Wellbeing", pgWellbeing], ["notebook", "Notebook", pgNotebook], ["money", "Money", pgMoney], ["lists", "Lists", pgLists], ["rules", "Rules", pgRules], ["style", "Style", pgStyle]];
 const curPage = () => (PAGES.find(p => p[0] === location.hash.slice(1)) || PAGES[0]);
+/* ---- Menu widgets. Each is a little SVG; parts with class "m" move, --k names the movement ---- */
+const mv = (k, d = 0) => `class="m" style="--k:${k};--d:${d}"`;
+const WIDGET = {
+  today: `<g ${mv("kSpin")}><circle cx="24" cy="24" r="21" fill="none"/>${Array.from({ length: 8 }, (_, i) => `<line x1="24" y1="4" x2="24" y2="9" stroke="var(--c-hobby)" stroke-width="3.5" stroke-linecap="round" style="transform-box:view-box;transform-origin:24px 24px;transform:rotate(${i * 45}deg)"/>`).join("")}</g><circle ${mv("kBeat")} cx="24" cy="24" r="10" fill="var(--c-hobby)"/>`,
+  habits: [["var(--good)", 20], ["var(--accent)", 13.5], ["var(--c-hobby)", 7]].map(([c, rad], i) => `<circle cx="24" cy="24" r="${rad}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="5"/><circle class="rf" id="nr${i}" cx="24" cy="24" r="${rad}" stroke="${c}" stroke-width="5" pathLength="100" style="stroke-dashoffset:100;transform-box:view-box;transform-origin:24px 24px;transform:rotate(-90deg)"/>`).join(""),
+  planner: `<rect x="5" y="7" width="38" height="37" rx="8" fill="var(--surface)" stroke="currentColor" stroke-opacity=".25"/><path d="M5 18v-3a8 8 0 018-8h22a8 8 0 018 8v3z" fill="var(--bad)"/><path d="M15 4v6M33 4v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text id="nav-date" x="24" y="38" text-anchor="middle" font-size="18" fill="currentColor"></text><path d="M6 18h36v18a7 7 0 01-7 7H13a7 7 0 01-7-7z" fill="color-mix(in srgb, var(--bad) 22%, var(--surface))" ${mv("kFlip").replace('--d:0', '--d:0;transform-origin:50% 0')}/>`,
+  tasks: [11, 24, 37].map((y, i) => `<circle cx="10" cy="${y}" r="5.5" fill="var(--accent)"/><path d="M7.4 ${y}l2 2 3.4-4" fill="none" stroke="var(--on-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12" class="m" style="--k:kCheck;--d:${i * 2}"/><line x1="21" x2="${[43, 37, 41][i]}" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>`).join(""),
+  goals: `<g ${mv("kWobble")}><circle cx="22" cy="26" r="19" fill="var(--bad)"/><circle cx="22" cy="26" r="13" fill="var(--surface)"/><circle cx="22" cy="26" r="7" fill="var(--bad)"/></g><g ${mv("kArrow")}><path d="M22 26L40 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M36 12V5l-4 4zM36 12h7l-4 4z" fill="var(--c-hobby)" stroke="var(--c-hobby)" stroke-width="2" stroke-linejoin="round"/></g>`,
+  fitness: `<g ${mv("kLift")}><rect x="12" y="21.5" width="24" height="5" rx="2" fill="currentColor" fill-opacity=".6"/><rect x="8" y="11" width="8" height="26" rx="3.5" fill="var(--accent)"/><rect x="32" y="11" width="8" height="26" rx="3.5" fill="var(--accent)"/><rect x="2" y="16" width="6" height="16" rx="3" fill="var(--accent2)"/><rect x="40" y="16" width="6" height="16" rx="3" fill="var(--accent2)"/></g>`,
+  wellbeing: `<path ${mv("kBeat")} d="M24 42S5 31 5 18.5A10 10 0 0124 13a10 10 0 0119 5.5C43 31 24 42 24 42z" fill="var(--bad)"/><path d="M10 24h8l3-6 5 11 3-5h9" fill="none" stroke="var(--surface)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  notebook: `<rect x="8" y="5" width="30" height="38" rx="6" fill="var(--c-study)"/><rect x="13" y="8" width="22" height="32" rx="3" fill="var(--surface)"/>${[16, 22, 28].map((y, i) => `<path d="M17 ${y}h14" stroke="var(--c-study)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18" class="m" style="--k:kWrite;--d:${i * 2}"/>`).join("")}<g ${mv("kPencil")}><path d="M27 37l2-6 12-12 4 4-12 12z" fill="var(--c-hobby)"/><path d="M27 37l2-6 4 4z" fill="currentColor"/></g>`,
+  money: `<ellipse cx="24" cy="43" rx="13" ry="2.5" fill="currentColor" opacity=".15"/><g ${mv("kCoin")}><circle cx="24" cy="23" r="18" fill="var(--c-hobby)"/><circle cx="24" cy="23" r="13.5" fill="none" stroke="var(--surface)" stroke-opacity=".6" stroke-width="2"/><text id="nav-cur" x="24" y="29.5" text-anchor="middle" font-size="18" fill="var(--surface)"></text></g>`,
+  lists: `<circle ${mv("kDrop")} cx="19" cy="17" r="7" fill="var(--bad)"/><rect ${mv("kDrop", 2)} x="25" y="8" width="10" height="16" rx="3" fill="var(--c-hobby)"/><path d="M5 21h38l-4 19a4 4 0 01-4 3H13a4 4 0 01-4-3z" fill="var(--good)"/><path d="M17 27v10M24 27v10M31 27v10" stroke="var(--surface)" stroke-width="2.6" stroke-linecap="round"/>`,
+  rules: `<g ${mv("kWobble")}><path d="M24 4l17 6v12c0 11-7 18-17 22C14 40 7 33 7 22V10z" fill="var(--accent2)"/><path d="M16 24l6 6 11-12" fill="none" stroke="var(--surface)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+  style: `<path d="M24 5C12 5 4 13 4 24s9 19 19 19c4 0 5-3 4-6s1-6 5-6h5c5 0 7-3 7-8C44 12 35 5 24 5z" fill="var(--surface)" stroke="currentColor" stroke-opacity=".3"/>${[[14, 26, "--bad"], [16, 15, "--c-hobby"], [27, 12, "--good"], [36, 20, "--accent"]].map(([x, y, c], i) => `<circle cx="${x}" cy="${y}" r="3.8" fill="var(${c})" class="m" style="--k:kDot;--d:${i}"/>`).join("")}`
+};
+function buildNav() {                                               // built once, so the pictures never restart when you tick something
+  $("nav").innerHTML = '<span class="glide" aria-hidden="true"></span>' + PAGES.map((p, i) => `<a href="#${p[0]}" aria-label="${p[1]}" title="${p[1]}" style="--i:${i}"><svg viewBox="0 0 48 48" aria-hidden="true">${WIDGET[p[0]]}</svg></a>`).join("");
+  const name = e => { const a = e.target.closest("a"); $("nav-label").textContent = a ? a.getAttribute("aria-label") : curPage()[1]; };
+  ["mouseover", "focusin"].forEach(t => $("nav").addEventListener(t, name));
+  ["mouseleave", "focusout"].forEach(t => $("nav").addEventListener(t, () => { $("nav-label").textContent = curPage()[1]; }));
+  new ResizeObserver(placeGlide).observe($("nav"));
+}
+function placeGlide() {
+  const a = document.querySelector('#nav a[aria-current="page"]'), g = document.querySelector(".glide"); if (!a) return;
+  g.style.width = a.offsetWidth + "px"; g.style.height = a.offsetHeight + "px"; g.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+}
+function updateNav(cur) {                                           // live values: date, currency, and rings for today / this week / this month
+  document.querySelectorAll("#nav a").forEach((a, i) => PAGES[i] === cur ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("nav-date").textContent = new Date().getDate(); $("nav-cur").textContent = S.cur;
+  $("nav-cur").setAttribute("font-size", S.cur.length > 1 ? 11 : 18);
+  [pctOn(new Date()), avg(series(7).map(pctOn)), avg(series(30).map(pctOn))].forEach((p, i) => { const c = $("nr" + i); c.style.strokeDashoffset = 100 - p; c.style.opacity = p > 0 ? 1 : 0; });
+  placeGlide();
+}
+
+/* ---- Smooth updates. Replacing the whole page makes changes jump. morph() compares the page on screen
+        with the new version and edits only what differs, so CSS can animate from the old value to the new one. ---- */
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const play = (el, frames, opt) => { if (!calm() && el.animate) return el.animate(frames, opt); };
+const keyFor = n => n.nodeType !== 1 ? "" : n.getAttribute("data-key") || n.getAttribute("id") || (/^(LI|TR)$/.test(n.nodeName) && (n.querySelector("[data-id]") || { dataset: {} }).dataset.id) || "";
+function morph(a, b) {
+  const old = [...a.childNodes], used = new Set(), byKey = new Map();
+  old.forEach(n => { const k = keyFor(n); if (k) byKey.set(k, n); });
+  let cur = a.firstChild;
+  [...b.childNodes].forEach(n => {
+    const k = keyFor(n); let m = null;
+    if (k) m = byKey.get(k); else { m = cur; while (m && (keyFor(m) || used.has(m))) m = m.nextSibling; }
+    if (m && !used.has(m) && m.nodeName === n.nodeName) {
+      used.add(m);
+      if (m === cur) cur = cur.nextSibling; else a.insertBefore(m, cur);
+      patch(m, n);
+    } else {
+      a.insertBefore(n, cur);
+      if (n.nodeType === 1 && (n.nodeName === "LI" || n.matches(".card, .chip"))) play(n, [{ opacity: 0, transform: "translateY(14px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" });
+    }
+  });
+  old.forEach(n => { if (!used.has(n)) n.remove(); });
+}
+function patch(m, n) {
+  if (m.nodeType !== 1) { if (m.nodeValue !== n.nodeValue) m.nodeValue = n.nodeValue; return; }
+  if (m.nodeName === "SELECT" && m.innerHTML !== n.innerHTML) { m.replaceWith(n); return; }
+  const was = m.getAttribute("value") || "", now = n.getAttribute("value") || "", wasOn = m.hasAttribute("checked"), num = m.getAttribute("data-count");
+  [...m.attributes].forEach(x => { if (!n.hasAttribute(x.name)) m.removeAttribute(x.name); });
+  [...n.attributes].forEach(x => { if (m.getAttribute(x.name) !== x.value) m.setAttribute(x.name, x.value); });
+  if (m.nodeName === "INPUT") {                                     // half-typed text in a form is kept
+    if (m.type === "checkbox") m.checked = n.hasAttribute("checked");
+    else if (m.type === "radio") { if (wasOn !== n.hasAttribute("checked")) m.checked = !wasOn; }
+    else if ((was !== now || !m.closest("form[data-form]")) && m.value !== now) m.value = now;
+    return;
+  }
+  if (m.nodeName === "TEXTAREA" || m.getAttribute("id") === "nb-body") return;
+  if (num !== null) { if (num !== n.getAttribute("data-count")) countTo(m, +num, +n.getAttribute("data-count")); return; }
+  if (m.hasAttribute("data-bump") && m.textContent !== n.textContent) play(m, [{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+  morph(m, n);
+}
+function countTo(el, from, to) {                                    // number rolls up or down
+  cancelAnimationFrame(el._raf); if (calm()) { el.textContent = to; return; }
+  const t0 = performance.now(), step = t => { const p = Math.min(1, Math.max(0, (t - t0) / 900)); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1) el._raf = requestAnimationFrame(step); };
+  el._raf = requestAnimationFrame(step);
+}
+function burst(x, y, big) {                                         // small sparkle for one habit, confetti when the whole day is done
+  if (calm()) return;
+  const cols = ["--good", "--accent", "--accent2", "--c-hobby", "--bad", "--c-study"];
+  for (let i = 0; i < (big ? 90 : 14); i++) {
+    const el = document.createElement("i"), ang = Math.random() * Math.PI * 2, far = big ? 120 + Math.random() * 380 : 34 + Math.random() * 46, sz = big ? 7 + Math.random() * 7 : 5 + Math.random() * 4;
+    el.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${big ? sz * .6 : sz}px;background:var(${cols[i % cols.length]});${big ? "" : "border-radius:50%"}`;
+    $("fx").append(el);
+    const dx = Math.cos(ang) * far, dy = Math.sin(ang) * far - (big ? 160 : 0);
+    el.animate(big ? [{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${ang * 200}deg)`, opacity: 1, offset: .35, easing: "ease-in" }, { transform: `translate(${dx * 1.2}px,${dy + 520}px) rotate(${ang * 500}deg)`, opacity: 0 }]
+                   : [{ transform: "scale(.4)", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 1, offset: .6 }, { transform: `translate(${dx * 1.15}px,${dy * 1.15}px) scale(0)`, opacity: 0 }],
+      { duration: big ? 2200 + Math.random() * 700 : 650, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => el.remove();
+  }
+}
+
+let shownPage = null;
 function render() {
   applyTheme();
-  const cur = curPage();
-  const items = PAGES;
-  $("nav").innerHTML = items.map(p => `<a href="#${p[0]}"${p === cur ? ' aria-current="page"' : ""}>${p[1]}</a>`).join("");
-  $("view").innerHTML = cur[2]();
-  if (cur[0] === "notebook") $("nb-body").innerHTML = clean(nbPage().html);
-  const a = document.querySelector('.pills a[aria-current="page"]'); if (a) a.scrollIntoView({ inline: "center", block: "nearest" });
+  const cur = curPage(), v = $("view"), html = cur[2]();
+  updateNav(cur);
+  if (shownPage === cur[0]) {                                       // same page: change only what is different
+    const items = [...v.querySelectorAll("li")].map(li => [li, li.offsetTop - li.parentNode.offsetTop]);
+    const next = document.createElement("main"); next.innerHTML = html; morph(v, next);
+    items.forEach(([li, y]) => { const dy = li.isConnected ? y - (li.offsetTop - li.parentNode.offsetTop) : 0;                 // moved rows glide to their new place
+      if (dy) play(li, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.3,1.2,.5,1)" }); });
+  } else { v.innerHTML = html; shownPage = cur[0]; }
+  if (cur[0] === "notebook") { const h = clean(nbPage().html); if ($("nb-body").innerHTML !== h) $("nb-body").innerHTML = h; }
 }
 let lastIdx = PAGES.indexOf(curPage());
-window.addEventListener("hashchange", () => {                       // slide in from the right when going down the menu, from the left when going up
-  const idx = PAGES.indexOf(curPage()), v = $("view");
-  window.scrollTo(0, 0); render();
-  v.classList.remove("in-r", "in-l"); void v.offsetWidth;            // restart the animation
-  v.classList.add(idx >= lastIdx ? "in-r" : "in-l"); lastIdx = idx;
-  clearTimeout(v._t); v._t = setTimeout(() => v.classList.remove("in-r", "in-l"), 900);
-});
+function openPage() {                                               // slide in, then let rings, bars and lines fill from empty
+  const idx = PAGES.indexOf(curPage()), v = $("view"), a = document.querySelector('#nav a[aria-current="page"]'), nv = $("nav");
+  v.classList.remove("in-r", "in-l", "opening"); void v.offsetWidth;
+  v.classList.add(idx >= lastIdx ? "in-r" : "in-l", "opening"); lastIdx = idx;
+  clearTimeout(v._t); v._t = setTimeout(() => v.classList.remove("in-r", "in-l", "opening"), 2000);
+  $("nav-label").textContent = curPage()[1];
+  nv.scrollTo({ left: a.offsetLeft - nv.clientWidth / 2 + a.offsetWidth / 2, behavior: calm() ? "auto" : "smooth" });
+  play(a.querySelector("svg"), [{ transform: "scale(1)" }, { transform: "scale(1.3) rotate(-6deg)" }, { transform: "scale(1)" }], { duration: 500, easing: "ease-out" });
+  v.querySelectorAll("[data-count]").forEach(el => countTo(el, 0, +el.dataset.count));
+  v.querySelectorAll(".day, .wday, .mcell, .dc, .pal button, .cell").forEach((el, i) => play(el, [{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 150 + i * 12, easing: "cubic-bezier(.34,1.56,.64,1)", fill: "backwards" }));
+}
+window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(); openPage(); });
 
 /* ================= Events =================
    Buttons use data-act, checkboxes and fields use data-change / data-input, forms use data-form. */
@@ -951,8 +1118,8 @@ const ACT = {
   range: el => { range = +el.dataset.n; render(); },
   calPrev: () => { calMonth = firstOf(calMonth, -1); render(); }, calNext: () => { calMonth = firstOf(calMonth, 1); render(); },
   calPick: el => { calSel = el.dataset.k; render(); },
-  calHabit: el => toggleHabit(el.dataset.id, fromKey(el.dataset.k)),
-  gridCell: el => toggleHabit(el.dataset.id, daysAgo(+el.dataset.back)),
+  calHabit: el => toggleHabit(el.dataset.id, fromKey(el.dataset.k), el),
+  gridCell: el => toggleHabit(el.dataset.id, daysAgo(+el.dataset.back), el),
   delHabit: el => { S.habits = S.habits.filter(x => x.id !== el.dataset.id); save(); render(); },
   // calendar
   pView: el => { pView = el.dataset.v; render(); },
@@ -1006,12 +1173,17 @@ const ACT = {
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok, () => { backupMsg = "Copy was blocked here. Select the backup text below instead."; render(); $("rs").value = t; }); },
   reset: () => { if (!resetArm) { resetArm = true; render(); return; } resetArm = false; S = fresh(); save(); viewKey = todayKey(); render(); }
 };
-document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el, e); });
+document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el || !ACT[el.dataset.act]) return;
+  const act = el.dataset.act; ACT[act](el, e);
+  const sl = SLIDE[act.replace(/(Prev|Next|Today)$/, "")], dir = /Prev$/.test(act) ? -1 : 1;             // arrows: the new week or month slides in from that side
+  if (sl && /(Prev|Next|Today)$/.test(act)) $("view").querySelectorAll(sl).forEach(x => play(x, [{ opacity: 0, transform: `translateX(${dir * 60}px)` }, { opacity: 1, transform: "none" }], { duration: 480, easing: "cubic-bezier(.3,1.3,.5,1)" }));
+});
 document.addEventListener("mousedown", e => { if (e.target.closest(".tool button")) e.preventDefault(); });        // keep the text selection when formatting
 
+const SLIDE = { wk: ".week7", cal: ".cal", p: ".week, .month", t: ".cols, .week", f: ".cols", fm: ".train", wb: ".chart, .cal", m: ".cols", mw: ".meals" };
 const CHG = {
-  tickHabit: el => toggleHabit(el.dataset.id, el.dataset.k ? fromKey(el.dataset.k) : daysAgo(0)),
-  tickTask: el => { const t = taskById(el.dataset.id); t.done = el.checked; save(); render(); },
+  tickHabit: el => toggleHabit(el.dataset.id, el.dataset.k ? fromKey(el.dataset.k) : daysAgo(0), el),
+  tickTask: el => { const t = taskById(el.dataset.id); t.done = el.checked; save(); later(el); },
   tickRem: el => { S.reminders.find(r => r.id === el.dataset.id).done = el.checked; save(); render(); },
   tickStep: el => { const q = questOf(el.dataset.k); q.steps.find(s => s.id === el.dataset.id).done = el.checked; save(); render(); },
   tickWork: el => { S.workouts.find(w => w.id === el.dataset.id).done = el.checked; save(); render(); },
@@ -1053,7 +1225,7 @@ const FORM = {
 };
 document.addEventListener("submit", e => {
   const f = e.target.closest("form[data-form]"); if (!f) return;
-  e.preventDefault(); FORM[f.dataset.form](f); save(); render();
+  e.preventDefault(); FORM[f.dataset.form](f); f.reset(); save(); render();
 });
 
 /* calendar event form */
@@ -1077,8 +1249,7 @@ $("ev-del").addEventListener("click", () => {                      // two taps, 
   S.events = S.events.filter(x => x.id !== editingId); save(); closeForm(); render();
 });
 
-render();
-$("view").classList.add("in-r"); setTimeout(() => $("view").classList.remove("in-r"), 900);   // first load
+buildNav(); render(); openPage();
 </script>
 </body>
 </html>
