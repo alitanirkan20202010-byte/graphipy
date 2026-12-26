@@ -1,0 +1,20 @@
+{
+  "name": "habit-tracker-app",
+  "version": "1.0.0",
+  "description": "Habit Tracker as an Android app",
+  "scripts": {
+    "web": "node scripts/build-web.mjs",
+    "sync": "npm run web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0"
+  }
+}

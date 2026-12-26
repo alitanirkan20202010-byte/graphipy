@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.graphipy.habits",
+  "appName": "Habit Tracker",
+  "webDir": "www",
+  "plugins": { "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover" } }
+}
