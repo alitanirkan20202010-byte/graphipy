@@ -312,6 +312,33 @@
   .ring { transition: background .5s; }
   .overlay:not([hidden]) .dialog { animation: slideR .45s var(--spring); }
   @media (prefers-reduced-motion: reduce) { #view > *, .dialog, .box, .drop svg, .dc { animation: none !important; } }
+
+  /* Widgets: small square-ish tiles on a 4-column bento grid */
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .bento > .w1 { grid-column: span 1; } .bento > .w2 { grid-column: span 2; } .bento > .w4 { grid-column: span 4; }
+  @media (max-width: 1000px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bento > .w2, .bento > .w4 { grid-column: span 2; } }
+  @media (max-width: 520px) { .bento { gap: 10px; } .bento > .w2 { grid-column: span 2; } }
+  .widget { display: flex; flex-direction: column; gap: 10px; }
+  .widget > .wt { font-size: 0.82rem; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .widget .wbig { font-family: var(--font-display); font-weight: 800; font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .widget .wbig small { font-size: 1rem; color: var(--muted); font-weight: 500; }
+  .widget.center { align-items: center; text-align: center; justify-content: center; }
+  .bring { width: 96px; height: 96px; border-radius: 50%; background: conic-gradient(var(--c, var(--accent)) var(--p), color-mix(in srgb, var(--ink) 12%, transparent) 0); display: grid; place-items: center; transition: background .6s; }
+  .bring span { width: 74px; height: 74px; border-radius: 50%; background: color-mix(in srgb, var(--surface) 88%, transparent); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+  .flame { width: 44px; height: 52px; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 1.3rem; line-height: 1; }
+  .hw { gap: 12px; }
+  .hw .hn { font-weight: 700; overflow-wrap: anywhere; }
+  .hw .tick { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; }
+  .hw .tick[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: var(--on-color); font-weight: 700; }
+  .nextrow { display: flex; gap: 10px; align-items: center; }
+  .nextrow .tm { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; min-width: 4.2ch; font-variant-numeric: tabular-nums; }
+  .minical { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; font-size: 0.74rem; }
+  .minical i { font-style: normal; padding: 5px 0; border-radius: 8px; position: relative; }
+  .minical i.has::after { content: ""; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+  .minical i.tdy { background: var(--ink); color: var(--surface); }
+  .minical i.dim { color: var(--muted); opacity: .4; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -585,7 +612,26 @@ function pgToday() {
   const coming = `<div class="card"><h2>Coming up</h2>${up.length ? `<ul class="todo">${up.slice(0, 7).join("")}</ul>` : '<p class="empty">Nothing in the next 7 days.</p>'}</div>`;
   const reminders = `<div class="card"><h2>Reminders</h2><ul class="todo">${S.reminders.map(r => `<li class="li"><label style="flex:1;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer"><input type="checkbox" data-change="tickRem" data-id="${r.id}"${r.done ? " checked" : ""} style="position:absolute;opacity:0">${CHK}<span class="name">${esc(r.text)}</span></label><button type="button" class="ghost" data-act="delRem" data-id="${r.id}" aria-label="Delete reminder">×</button></li>`).join("") || '<li class="empty">Nothing to remember.</li>'}</ul>
     <form class="row" data-form="addRem"><div class="grow"><label class="f" for="rq">New reminder</label><input id="rq" type="text" name="text" maxlength="80" required></div><button class="primary" type="submit">Add</button></form></div>`;
-  return hero + stripCard + frog + `<section class="cols">${schedule}${habits}${trackers}</section><section class="cols">${tasks}${coming}${reminders}</section>`;
+  // widget tiles
+  const doneH = hs.filter(h => isDone(h.id, d)).length, pH = hs.length ? Math.round(100 * doneH / hs.length) : 0;
+  const doneT = ts.filter(t => t.done).length, pT = ts.length ? Math.round(100 * doneT / ts.length) : 0;
+  const best = Math.max(0, ...S.habits.map(streak));
+  const flame = '<svg class="flame" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 2c2 9 12 14 12 28a12 12 0 01-24 0c0-6 3-9 5-12 1 4 3 6 5 6 0-8 0-14 2-22z" fill="var(--c-hobby)"/><path d="M22 28c3 4 6 6 6 11a6 6 0 01-12 0c0-4 3-6 6-11z" fill="var(--surface)" opacity=".75"/></svg>';
+  const wHab = `<div class="card widget center w1"><div class="wt">Habits</div><div class="bring" style="--p:${pH}%;--c:var(--good)"><span>${doneH}/${hs.length}</span></div></div>`;
+  const wTask = `<div class="card widget center w1"><div class="wt">Tasks</div><div class="bring" style="--p:${pT}%;--c:var(--accent)"><span>${doneT}/${ts.length}</span></div></div>`;
+  const wStreak = `<div class="card widget center w1"><div class="wt">Best streak</div>${flame}<div class="wbig">${best} <small>${best === 1 ? "day" : "days"}</small></div></div>`;
+  const wSleep = `<div class="card widget w1"><div class="wt">Sleep</div><div class="wbig">${sl ? sl.hours : "–"}<small> h</small></div><label class="f" for="sl-q" style="margin:0">Hours slept</label><input id="sl-q" type="number" min="0" max="16" step="0.5" value="${sl ? sl.hours : ""}" data-change="sleepQuick" data-k="${k}" placeholder="8"></div>`;
+  const wWater = `<div class="card widget w2"><div class="wt">Water</div><div class="stepper"><button type="button" data-act="water" data-k="${k}" data-n="${Math.max(w, 1)}" aria-label="One glass less" ${w ? "" : "disabled"}>−</button><div class="wbig">${w}<small>/${WATER_GOAL}</small></div><button type="button" data-act="water" data-k="${k}" data-n="${Math.min(w + 1, WATER_GOAL)}" aria-label="One glass more" ${w >= WATER_GOAL ? "disabled" : ""}>+</button></div><div class="drops">${Array.from({ length: WATER_GOAL }, (_, i) => `<button type="button" class="drop${i < w ? " on" : ""}" data-act="water" data-k="${k}" data-n="${i + 1}" aria-label="${i + 1} glasses"><svg viewBox="0 0 22 26"><path d="M11 2C11 2 3 11 3 16a8 8 0 0016 0C19 11 11 2 11 2z"/></svg></button>`).join("")}</div></div>`;
+  const wMood = `<div class="card widget w2"><div class="wt">Mood and energy</div><div class="chiprow">${MOODS.map((m, i) => `<button type="button" class="chipb${mo === i + 1 ? " on" : ""}" data-act="mood" data-k="${k}" data-n="${i + 1}" aria-pressed="${mo === i + 1}">${m}</button>`).join("")}</div><div class="chiprow">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="chipb${en === i ? " on" : ""}" data-act="energy" data-k="${k}" data-n="${i}" aria-pressed="${en === i}">${i}</button>`).join("")}</div></div>`;
+  const nowT = new Date().toTimeString().slice(0, 5);
+  const nextEv = evs.filter(e => !isT || !e.start || e.start >= nowT)[0];
+  const wNext = `<div class="card widget w2"><div class="wt">Next up</div>${nextEv ? `<div class="nextrow"><span class="tm">${nextEv.start || "All day"}</span><div><div style="font-weight:700">${esc(nextEv.title)}</div><div class="sub">${tlabel(nextEv)}</div></div></div>` : open[0] ? `<div class="nextrow"><span class="pri ${open[0].pri}"></span><div style="font-weight:700">${esc(open[0].title)}</div></div>` : '<p class="empty">Nothing left today.</p>'}</div>`;
+  const wHabList = `<div class="card widget w2"><div class="wt">Habits</div><ul class="todo">${hs.map(h => row("tickHabit", h.id, isDone(h.id, d), esc(h.name), `<span class="dots" title="Last 7 days">${Array.from({ length: 7 }, (_, i) => { const x = addDays(d, i - 6); return scheduled(h, x) ? `<i class="${isDone(h.id, x) ? "on" : ""}"></i>` : '<i class="off"></i>'; }).join("")}</span>`, k)).join("") || '<li class="empty">No habits today.</li>'}</ul></div>`;
+  const wTasks = tasks.replace('<div class="card"><h2>Tasks</h2>','<div class="card widget w2"><div class="wt">Tasks</div>');
+  const wSched = schedule.replace('<div class="card"><div class="head"><h2>Schedule</h2>','<div class="card widget w2"><div class="head" style="margin:0"><div class="wt" style="flex:1">Schedule</div>');
+  const wRem = reminders.replace('<div class="card"><h2>Reminders</h2>','<div class="card widget w2"><div class="wt">Reminders</div>');
+  const wComing = coming.replace('<div class="card"><h2>Coming up</h2>','<div class="card widget w2"><div class="wt">Coming up</div>');
+  return hero + stripCard + frog + `<section class="bento">${wHab}${wTask}${wStreak}${wSleep}${wWater}${wMood}${wNext}${wHabList}${wTasks}${wSched}${wRem}${wComing}</section>`;
 }
 
 /* ================= Page: Habits ================= */
@@ -613,7 +659,11 @@ function pgHabits() {
     <div class="card tile"><div class="label">This week</div><div class="value" style="color:${lw.color}">${lw.name}</div></div>
     <div class="card tile"><div class="label">Best streak</div><div class="value">${best} ${best === 1 ? "day" : "days"}</div></div></section>`;
   const hs = S.habits.filter(h => scheduled(h, t));
-  const main = `<section class="main"><div class="card"><h2>Today</h2><ul class="todo">${hs.map(h => row("tickHabit", h.id, isDone(h.id, t), esc(h.name), `<span class="meta">${streak(h)} day${streak(h) === 1 ? "" : "s"} streak</span>`)).join("") || '<li class="empty">No habits today.</li>'}</ul>
+  const habW = `<section class="bento">${S.habits.map(h => { const on = scheduled(h, t), n = streak(h);
+    return `<div class="card widget hw w1"><div class="wt"><span class="hn">${esc(h.name)}</span></div><div class="wbig">${n}<small> ${n === 1 ? "day" : "days"}</small></div>
+      <span class="dots">${Array.from({ length: 7 }, (_, i) => { const x = addDays(t, i - 6); return scheduled(h, x) ? `<i class="${isDone(h.id, x) ? "on" : ""}"></i>` : '<i class="off"></i>'; }).join("")}</span>
+      ${on ? `<button type="button" class="tick" data-act="gridCell" data-id="${h.id}" data-back="0" aria-pressed="${isDone(h.id, t)}">${isDone(h.id, t) ? "Done today" : "Mark done"}</button>` : '<span class="sub">Rest day</span>'}</div>`; }).join("")}</section>`;
+  const main = `<section class="main"><div class="card"><h2>New habit</h2>
     <form class="row" data-form="addHabit"><div class="grow"><label class="f" for="nh">New habit</label><input id="nh" type="text" name="name" maxlength="40" required></div><button class="primary" type="submit">Add</button></form></div>
     <div class="card"><div class="head"><h2>Progress</h2><div class="toggle" role="group" aria-label="Time range">${[7, 14, 30].map(n => `<button type="button" data-act="range" data-n="${n}" aria-pressed="${range === n}">${n} days</button>`).join("")}</div></div>${chartSvg()}</div></section>`;
   // month calendar, coloured by level
@@ -631,7 +681,7 @@ function pgHabits() {
   const days = series(7);
   const grid = `<section class="card"><h2>This week</h2><div class="scroll"><table><thead><tr><th></th>${days.map((d, i) => `<th class="${i === 6 ? "today" : ""}">${WD[d.getDay()]}<br>${d.getDate()}</th>`).join("")}<th></th></tr></thead><tbody>${S.habits.map(hb => `<tr><td class="rowname">${esc(hb.name)}</td>${days.map((d, i) => scheduled(hb, d)
     ? `<td><button type="button" class="cell" data-act="gridCell" data-id="${hb.id}" data-back="${6 - i}" aria-pressed="${isDone(hb.id, d)}" aria-label="${esc(hb.name)}, ${d.toDateString()}"></button></td>` : '<td><span class="off" aria-hidden="true">–</span></td>').join("")}<td class="rowend"><button type="button" class="ghost" data-act="delHabit" data-id="${hb.id}" aria-label="Delete ${esc(hb.name)}">×</button></td></tr>`).join("")}</tbody></table></div></section>`;
-  return head("Your", "habits") + tiles + main + cal + grid;
+  return head("Your", "habits") + tiles + habW + main + cal + grid;
 }
 
 /* ================= Page: Calendar (events) ================= */
@@ -652,8 +702,18 @@ function pgPlanner() {
       body += `<div class="mcell${d.getMonth() !== m ? " out" : ""}${k === tk ? " today" : ""}" data-act="addEvDay" data-k="${k}"><button type="button" class="mnum" data-act="addEvDay" data-k="${k}" aria-label="Add event on ${d.toDateString()}">${d.getDate()}</button>${evs.slice(0, 3).map(chipHtml).join("")}${evs.length > 3 ? `<span class="more">+${evs.length - 3} more</span>` : ""}</div>`; }
     body += "</div>";
   }
+  // widgets above the planner
+  const nowD = new Date(), ups = [], nowHM = nowD.toTimeString().slice(0, 5);
+  for (let i = 0; i < 14 && ups.length < 3; i++) { const x = addDays(nowD, i); eventsOn(x).forEach(ev => { if (ups.length < 3 && (i > 0 || !ev.start || ev.start >= nowHM)) ups.push([x, ev]); }); }
+  const wk0 = mondayOf(nowD), wkCount = Array.from({ length: 7 }, (_, i) => eventsOn(addDays(wk0, i)).length), wkTotal = sum(wkCount), busy = wkCount.indexOf(Math.max(...wkCount));
+  const m0 = firstOf(nowD), lead0 = (m0.getDay() + 6) % 7, dim = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate();
+  let mini = ["M", "T", "W", "T", "F", "S", "S"].map(x => `<i class="dim">${x}</i>`).join("") + "<i></i>".repeat(lead0);
+  for (let i = 1; i <= dim; i++) { const x = new Date(m0.getFullYear(), m0.getMonth(), i, 12); mini += `<i class="${eventsOn(x).length ? "has" : ""}${keyOf(x) === tk ? " tdy" : ""}">${i}</i>`; }
+  const calW = `<section class="bento"><div class="card widget w2"><div class="wt">Next up</div>${ups.length ? ups.map(([x, ev]) => `<div class="nextrow"><span class="tm">${ev.start || "All day"}</span><div><div style="font-weight:700">${esc(ev.title)}</div><div class="sub">${keyOf(x) === tk ? "Today" : fmtDate(x, { weekday: "short", day: "numeric", month: "short" })}</div></div></div>`).join("") : '<p class="empty">Nothing coming up.</p>'}</div>
+    <div class="card widget center w1"><div class="wt">This week</div><div class="wbig">${wkTotal}</div><div class="sub">${wkTotal === 1 ? "event" : "events"}${wkTotal ? ", busiest " + WD[(busy + 1) % 7] : ""}</div></div>
+    <div class="card widget w1"><div class="wt">${fmtDate(m0, { month: "long" })}</div><div class="minical">${mini}</div></div></section>`;
   return head("Your", "calendar", `<div class="head" style="margin:0;gap:10px"><div class="toggle" role="group" aria-label="View">${["week", "month"].map(v => `<button type="button" data-act="pView" data-v="${v}" aria-pressed="${pView === v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join("")}</div><button type="button" class="primary" data-act="addEv">+ Add</button></div>`)
-    + `<div class="head" style="margin:0">${nav("pPrev", "pNext", label, "pToday")}</div>` + body;
+    + calW + `<div class="head" style="margin:0">${nav("pPrev", "pNext", label, "pToday")}</div>` + body;
 }
 function openForm(ev, dateKey) {
   editingId = ev ? ev.id : null; delArmed = false;
